@@ -96,7 +96,7 @@ Tracktion v3.2.0과 JUCE 8.0.6을 설정한 뒤, 합성 WAV를 렌더링하고 �
 
 이어서 오디오 파일을 불러오고 트랙, 클립, 마스터 출력 연결을 단일 편집 명령으로 수행하는 화면을 다듬어 나갔어요. 원본 샘플레이트를 유지하면서 I/O 스레드에서 WAV를 읽고, JUCE 파형 캐시로 화면을 그려내었죠. 이 초기 타임라인 단계에서 macOS와 헤드리스 환경의 자동화 테스트를 모두 통과했어요.
 
-그 기반 위에 MIDI, 녹음, 믹서, 저장 및 Git 연동을 차근차근 붙여나갔어요. 오디오 장치의 지연 시간이나 고부하 상황에서의 안정성은 계속 검증을 이어나갈 계획이에요.
+이후 프로젝트가 커지면서 구조도 한 번 더 정리했어요. 데스크톱 앱과 별도 WAV 렌더 워커, 진단 도구가 같은 오디오 엔진 정적 라이브러리를 공유하도록 분리해, 실시간 재생과 오프라인 출력이 똑같은 믹서와 라우팅 코드를 쓰면서도 실행 파일별 오디오 장치 설정은 독립적으로 유지하게 했어요. 그 기반 위에 MIDI, 녹음, 믹서, 저장과 Git 협업, Splice 샘플 탐색, AI 채팅, 자동 업데이트 베타 패키징까지 차근차근 붙여나갔어요. 오디오 장치의 지연 시간이나 고부하 상황에서의 안정성은 계속 검증을 이어나갈 계획이에요.
 
 다음 글에서는 트랙과 클립을 이동할 때 모델과 재생 상태를 어떻게 동기화하는지 본격적인 편집 엔진 구조를 살펴볼게요.
 
@@ -105,5 +105,5 @@ Tracktion v3.2.0과 JUCE 8.0.6을 설정한 뒤, 합성 WAV를 렌더링하고 �
 - [\[Part 3.\] 오디오와 MIDI를 동시에 녹음하는 엔진 구현기](/posts/ayotbi-recording-rendering)
 - [\[Part 4.\] Local-first DAW의 저장과 복구 시스템 구축기](/posts/ayotbi-project-storage-recovery)
 - [\[Part 5.\] 음악 프로젝트에 Git과 3-way Merge 구현하기](/posts/ayotbi-git-collaboration)
-- [\[Part 6.\] LangChain으로 자연어 음악 편집 기능 구현하기](/posts/ayotbi-langchain-editing)
+- [\[Part 6.\] LangChain과 LangGraph로 자연어 음악 편집 기능 구현하기](/posts/ayotbi-langchain-editing)
 - [\[Part 7.\] 서로 다른 플러그인 환경에서도 협업할 수 있는 DAW 만들기](/posts/ayotbi-missing-plugins)
