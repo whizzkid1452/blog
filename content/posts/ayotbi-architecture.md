@@ -105,5 +105,5 @@ Tracktion v3.2.0과 JUCE 8.0.6을 설정한 뒤, 합성 WAV를 렌더링하고 �
 - [\[Part 3.\] 오디오와 MIDI를 동시에 녹음하는 엔진 구현기](/posts/ayotbi-recording-rendering)
 - [\[Part 4.\] Local-first DAW의 저장과 복구 시스템 구축기](/posts/ayotbi-project-storage-recovery)
 - [\[Part 5.\] 음악 프로젝트에 Git과 3-way Merge 구현하기](/posts/ayotbi-git-collaboration)
-- [\[Part 6.\] LangChain으로 자연어 음악 편집 기능 구현하기](/posts/ayotbi-langchain-editing)
+- [\[Part 6.\] LangChain과 LangGraph로 자연어 음악 편집 기능 구현하기](/posts/ayotbi-langchain-editing)
 - [\[Part 7.\] 서로 다른 플러그인 환경에서도 협업할 수 있는 DAW 만들기](/posts/ayotbi-missing-plugins)
