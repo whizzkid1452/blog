@@ -92,5 +92,5 @@ ValhallaFreqEcho는 누락 복원 이전에도 같은 저장본의 두 렌더가
 앞으로도 실제 음악 제작 환경에서 이런 조건을 검증하며 제품을 발전시켜 나가고 싶어요.
 
 ## [sort1] 시리즈 읽기
-- 이전 글  [\[Part 6.\] LangChain으로 자연어 음악 편집 기능 구현하기](/posts/ayotbi-langchain-editing)
+- 이전 글  [\[Part 6.\] LangChain과 LangGraph로 자연어 음악 편집 기능 구현하기](/posts/ayotbi-langchain-editing)
 - 시리즈 첫 글  [\[Part 1.\] 음악을 만들던 개발자가 DAW를 만들기까지](/posts/ayotbi-architecture)
