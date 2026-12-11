@@ -89,6 +89,6 @@ const auto mark = [&](const Id& track, const Id& instance) {
 
 앞으로도 실제 음악 제작 환경에서 이런 경계들을 하나씩 검증하며 어엿비를 단단하게 다듬어 나가고 싶어요.
 
-## [sort1] 시리즈 읽기
+## [sort1] 6. 시리즈 읽기
 - 이전 글  [\[Part 6.\] LangChain과 LangGraph로 자연어 음악 편집 기능 구현하기](/posts/ayotbi-langchain-editing)
 - 시리즈 첫 글  [\[Part 1.\] 음악을 만들던 개발자가 DAW를 만들기까지](/posts/ayotbi-architecture)

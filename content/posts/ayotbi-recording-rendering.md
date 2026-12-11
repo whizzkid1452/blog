@@ -104,7 +104,7 @@ flowchart LR
 
 이번 구현에서 가장 크게 배운 점은 "녹음 파일이 디스크에 생겼다"와 "그 결과가 곡에 안전하게 등록됐다"가 완전히 다른 문제라는 사실이었어요. 다음 편에서는 녹음한 원본과 프로젝트 문서를 로컬에 저장할 때, 앱이 갑자기 꺼져도 이 관계를 깨뜨리지 않는 저장과 복구 구조를 살펴볼게요.
 
-## [sort1] 시리즈 읽기
+## [sort1] 6. 시리즈 읽기
 - 이전 글  [\[Part 2.\] DAW의 편집 엔진은 어떻게 동작할까?](/posts/ayotbi-edit-engine)
 - 다음 글  [\[Part 4.\] Local-first DAW의 저장과 복구 시스템 구축기](/posts/ayotbi-project-storage-recovery)
 - 시리즈 첫 글  [\[Part 1.\] 음악을 만들던 개발자가 DAW를 만들기까지](/posts/ayotbi-architecture)

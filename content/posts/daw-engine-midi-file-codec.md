@@ -13,7 +13,7 @@ visibility: public
 
 DAW 화면에서 보는 MIDI 노트는 아주 직관적이에요. 시작 시간(`startTick`)과 길이(`durationTicks`)를 가진 깔끔한 객체잖아요?
 
-그래서 처음 MIDI 파일(`.mid`) 불러오기 기능을 만들 때는 JSON 배열을 파싱하는 것과 비슷할 줄 알았어요. 그런데 표준 MIDI 파일(Standard MIDI File, SMF) 스펙을 열어 보니 구조가 전혀 달랐어요. 파일 안에는 완성된 Note 객체가 없거든요. 대신 Note On(건반을 눌렀다)과 Note Off(건반에서 손을 뗐다)라는 두 이벤트가 시간순으로 흘러갈 뿐이고, 시간도 절대값이 아니라 바로 이전 이벤트와의 차이인 **Delta Time**으로 저장돼요.
+그래서 처음 MIDI 파일(`.mid`) 불러오기 기능을 만들 때는 JSON 배열을 파싱하는 것과 비슷할 줄 알았어요. 그런데 표준 MIDI 파일(Standard MIDI File, SMF) 스펙을 열어 보니 구조가 전혀 달랐어요. 파일 안에는 완성된 Note 객체가 없거든요. 대신 Note On(건반을 눌렀다)과 Note Off(건반에서 손을 뗐다)라는 두 이벤트가 시간순으로 흘러갈 뿐이고, 시간도 절대값이 아니라 바로 이전 이벤트와의 차이인 Delta Time으로 저장돼요.
 
 결국 MIDI Import는 바이트 오프셋을 옮겨 가며 Chunk와 Event를 해석하고, 서로 떨어져 있는 Note On과 Note Off의 짝을 맞춰 하나의 도메인 객체로 조립하는 과정이었어요.
 
@@ -31,7 +31,7 @@ DAW 화면에서 보는 MIDI 노트는 아주 직관적이에요. 시작 시간(
 2 bytes  time division
 ```
 
-숫자는 모두 **Big-endian**으로 저장돼요. 바이트 배열을 직접 비트 시프트하며 읽는 것보다, JavaScript의 `DataView`를 써서 endian을 명시하는 편이 의도가 훨씬 분명하고 실수도 적었어요.
+숫자는 모두 Big-endian으로 저장돼요. 바이트 배열을 직접 비트 시프트하며 읽는 것보다, JavaScript의 `DataView`를 써서 endian을 명시하는 편이 의도가 훨씬 분명하고 실수도 적었어요.
 
 ```ts
 function readHeader(view: DataView): MidiHeader {
@@ -49,7 +49,7 @@ function readHeader(view: DataView): MidiHeader {
 }
 ```
 
-Header 길이를 읽은 뒤에는 각 트랙(`MTrk` Chunk)의 길이를 기준으로 다음 오프셋을 계산해요. 중간에 이벤트 해석이 실패하더라도 다른 트랙의 시작 위치를 추측해서는 안 돼요. **바이너리 파서에서는 오프셋이 곧 상태**니까요.
+Header 길이를 읽은 뒤에는 각 트랙(`MTrk` Chunk)의 길이를 기준으로 다음 오프셋을 계산해요. 중간에 이벤트 해석이 실패하더라도 다른 트랙의 시작 위치를 추측해서는 안 돼요. 바이너리 파서에서는 오프셋이 곧 상태니까요.
 
 ## [sort1] 2. Delta Time은 가변 길이(VLQ)로 저장되어 있었어요
 
@@ -86,7 +86,7 @@ function readVlq(view: DataView, startOffset: number): [value: number, length: n
 
 ## [sort1] 3. Running Status는 이전 이벤트의 상태를 기억해요
 
-MIDI 파일을 파싱하다 보면 한 번쯤 헷갈리는 규칙이 바로 **Running Status**예요. 같은 종류의 Channel Event가 연속될 때, 용량을 아끼려고 앞의 Status 바이트를 생략할 수 있거든요.
+MIDI 파일을 파싱하다 보면 한 번쯤 헷갈리는 규칙이 바로 Running Status예요. 같은 종류의 Channel Event가 연속될 때, 용량을 아끼려고 앞의 Status 바이트를 생략할 수 있거든요.
 
 ```text
 90 3C 64  -> Note On, pitch 60, velocity 100
@@ -129,7 +129,7 @@ const noteKey = (channel: number, pitch: number) => `channel-${channel}-${pitch}
 
 Note On을 만나면 `channel-pitch` 키로 시작점을 기록하고, Note Off를 만나면 현재 Tick과 시작 Tick의 차이로 `durationTicks`를 만들어요.
 
-실제 MIDI 파일에서는 Note Off 대신 **Velocity가 0인 Note On**을 보내는 경우도 흔해서, 이것도 종료 신호로 처리해 줘야 해요.
+실제 MIDI 파일에서는 Note Off 대신 Velocity가 0인 Note On을 보내는 경우도 흔해서, 이것도 종료 신호로 처리해 줘야 해요.
 
 ```ts
 if (eventType === NOTE_ON && velocity === 0) {
@@ -213,11 +213,11 @@ flowchart LR
 
 ## [sort1] 8. 마치며
 
-파서가 파일을 끝까지 에러 없이 읽었다는 사실이 원본 정보를 모두 보존했다는 뜻은 아니에요. 이번 MIDI 구현에서도 낯설었던 `DataView` 바이트 연산이나 VLQ 인코딩보다, **어떤 이벤트를 도메인에 남기고 무엇을 건너뛸지, 닫히지 않은 노트를 어떻게 정리할지 지원 범위와 보정 정책을 정하는 일**에 훨씬 더 많은 고민이 필요했어요.
+파서가 파일을 끝까지 에러 없이 읽었다는 사실이 원본 정보를 모두 보존했다는 뜻은 아니에요. 이번 MIDI 구현에서도 낯설었던 `DataView` 바이트 연산이나 VLQ 인코딩보다, 어떤 이벤트를 도메인에 남기고 무엇을 건너뛸지, 닫히지 않은 노트를 어떻게 정리할지 지원 범위와 보정 정책을 정하는 일에 훨씬 더 많은 고민이 필요했어요.
 
 현재는 Note 중심 Import와 Export의 기반을 갖춘 상태예요. System Event 이후의 Running Status 경계와 가변 Tempo Import를 마저 다듬고, 다양한 외부 DAW 픽스처로 왕복 테스트를 붙여 건너뛴 이벤트와 보정 내역을 Import 경고로 명시하는 것이 다음 단계예요.
 
-이렇게 외부 MIDI 데이터를 프로젝트 안으로 불러오고 다시 써내는 경계를 정리했다면, 다음 글에서는 편집이 끝난 세션을 실제 오디오 파일로 완성해 내보내는 **Offline Export 파이프라인** 설계를 살펴볼게요.
+이렇게 외부 MIDI 데이터를 프로젝트 안으로 불러오고 다시 써내는 경계를 정리했다면, 다음 글에서는 편집이 끝난 세션을 실제 오디오 파일로 완성해 내보내는 Offline Export 파이프라인 설계를 살펴볼게요.
 
 ## 참고
 

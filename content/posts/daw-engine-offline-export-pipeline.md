@@ -15,9 +15,9 @@ visibility: public
 
 하지만 실제 요구사항을 정리해 보니 이야기가 달라졌어요. Loudness Normalize, True Peak 제한, Bit Depth 변환, Dither, MP3, OGG, FLAC 같은 다양한 포맷, 거기에 트랙별로 따로 뽑는 Stem Export까지 한꺼번에 들어왔거든요.
 
-각 기능을 구현하는 것보다 더 까다로웠던 건 **순서**였어요. Normalize 뒤에 Peak가 다시 커질 수 있고, Dither는 양자화 바로 직전에 적용해야 의미가 있거든요. 트랙별 Stem은 같은 파이프라인을 반복하지만 진행률 계산과 중단 시점이 또 달라지죠.
+각 기능을 구현하는 것보다 더 까다로웠던 건 순서였어요. Normalize 뒤에 Peak가 다시 커질 수 있고, Dither는 양자화 바로 직전에 적용해야 의미가 있거든요. 트랙별 Stem은 같은 파이프라인을 반복하지만 진행률 계산과 중단 시점이 또 달라지죠.
 
-그래서 Export를 **단계가 고정된 오프라인 파이프라인**으로 모델링했어요.
+그래서 Export를 단계가 고정된 오프라인 파이프라인으로 모델링했어요.
 
 ## [sort1] 1. 왜 처리 순서를 먼저 고정했을까요?
 
@@ -43,11 +43,11 @@ flowchart LR
 
 이 순서는 하나라도 바뀌면 결과가 달라져요.
 
-- **Normalize**로 목표 레벨까지 전체 Gain을 조정해요.
-- 그 뒤에 **True Peak Limit**를 적용해야 Normalize 결과가 상한선(Ceiling)을 넘는지 다시 잡아 줄 수 있어요.
-- **Dither**는 Float PCM을 낮은 Bit Depth로 양자화할 때 생기는 오차를 미세한 노이즈로 분산하는 과정이라 반드시 Encode 바로 직전에 있어야 해요.
+- Normalize로 목표 레벨까지 전체 Gain을 조정해요.
+- 그 뒤에 True Peak Limit를 적용해야 Normalize 결과가 상한선(Ceiling)을 넘는지 다시 잡아 줄 수 있어요.
+- Dither는 Float PCM을 낮은 Bit Depth로 양자화할 때 생기는 오차를 미세한 노이즈로 분산하는 과정이라 반드시 Encode 바로 직전에 있어야 해요.
 
-> “오디오 파이프라인에서는 어떤 처리를 했는지보다 **어떤 순서로 연결했는지**가 결과를 바꿔요.”
+> “오디오 파이프라인에서는 어떤 처리를 했는지보다 어떤 순서로 연결했는지가 결과를 바꿔요.”
 
 ## [sort1] 2. 렌더링 구현은 Callback 경계 밖으로 밀어냈어요
 
@@ -95,7 +95,7 @@ function normalizePeak(buffer: AudioBuffer, targetPeakDb: number): void {
 }
 ```
 
-반면 LUFS Normalize는 Part 2에서 다룬 K-weighting과 Gate를 적용해 측정한 Integrated Loudness와 목표값의 차이를 Gain으로 사용해요. 익스포트는 이 계산을 별도의 `LufsNormalizer`에서 처리해요. 같은 Normalize라는 이름을 쓰지만 Peak Normalize는 **순간 최댓값**을 맞추고, LUFS Normalize는 **프로그램 전체의 인지 음량**에 가까운 값을 맞추는 작업이에요. UI와 설정에서도 둘을 명시적으로 구분해야 해요.
+반면 LUFS Normalize는 Part 2에서 다룬 K-weighting과 Gate를 적용해 측정한 Integrated Loudness와 목표값의 차이를 Gain으로 사용해요. 익스포트는 이 계산을 별도의 `LufsNormalizer`에서 처리해요. 같은 Normalize라는 이름을 쓰지만 Peak Normalize는 순간 최댓값을 맞추고, LUFS Normalize는 프로그램 전체의 인지 음량에 가까운 값을 맞추는 작업이에요. UI와 설정에서도 둘을 명시적으로 구분해야 해요.
 
 ## [sort1] 4. Dither는 Bit Depth 정책과 묶었어요
 
@@ -169,8 +169,8 @@ Master Export는 내부 오류를 잡아서 ExportStatus의 Error 상태로 바�
 
 이 문제를 풀 선택지는 두 가지예요.
 
-- 실패 상태를 기록한 뒤 에러를 다시 throw한다.
-- `Result<ExportArtifact, ExportError>`를 반환해 성공과 실패 처리를 타입으로 강제한다.
+- 실패 상태를 기록한 뒤 에러를 다시 throw해요.
+- `Result<ExportArtifact, ExportError>`를 반환해 성공과 실패 처리를 타입으로 강제해요.
 
 어느 방식을 택하든 UI와 Command Handler가 같은 실패 계약을 써야 해요. 상태 기록과 예외를 함께 쓸 때는 어느 쪽이 기준인지 분명히 정해야 하거든요.
 
@@ -193,7 +193,7 @@ Master Export는 내부 오류를 잡아서 ExportStatus의 Error 상태로 바�
 
 ## [sort1] 9. 마치며
 
-오디오 Export에서 '완료'는 단순히 Blob을 하나 만들었다는 뜻이 아니에요. 선택한 음질 정책과 파일 계약을 끝까지 지켰다는 뜻이어야 하죠. Normalize, True Peak 제한, Dither, Stem Export를 한 파이프라인에 얹어 보니, 개별 인코더를 붙이는 일보다 **처리 순서를 고정하고 백엔드, UI, 인코더 사이의 실패와 중단 계약을 명확히 세우는 일**이 훨씬 중요하더라고요.
+오디오 Export에서 '완료'는 단순히 Blob을 하나 만들었다는 뜻이 아니에요. 선택한 음질 정책과 파일 계약을 끝까지 지켰다는 뜻이어야 하죠. Normalize, True Peak 제한, Dither, Stem Export를 한 파이프라인에 얹어 보니, 개별 인코더를 붙이는 일보다 처리 순서를 고정하고 백엔드, UI, 인코더 사이의 실패와 중단 계약을 명확히 세우는 일이 훨씬 중요하더라고요.
 
 지금 구조는 렌더링을 콜백 경계 밖으로 분리하고 Master와 Stem 경로를 제공하지만, 코덱별 디코드 왕복 검증과 단계 내부 취소, 그리고 실패 계약 통일은 아직 남아 있어요. 실제 디코더가 결과 파일을 열어 길이와 채널을 확인하는 테스트부터 차례로 채워 나가려고 해요.
 

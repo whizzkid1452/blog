@@ -95,7 +95,7 @@ require(std::any_of(result.issues.begin(),
 
 다음 편에서는 Part 2에서 세운 공통 편집 경계 위에 LangChain과 LangGraph 기반 자연어 음악 편집 기능을 어떻게 쌓아 올렸는지 살펴볼게요.
 
-## [sort1] 시리즈 읽기
+## [sort1] 6. 시리즈 읽기
 - 이전 글  [\[Part 4.\] Local-first DAW의 저장과 복구 시스템 구축기](/posts/ayotbi-project-storage-recovery)
 - 다음 글  [\[Part 6.\] LangChain과 LangGraph로 자연어 음악 편집 기능 구현하기](/posts/ayotbi-langchain-editing)
 - 시리즈 첫 글  [\[Part 1.\] 음악을 만들던 개발자가 DAW를 만들기까지](/posts/ayotbi-architecture)

@@ -223,7 +223,7 @@ function routeRequest({ task, request }: State) {
 
 다음 편에서는 다시 협업 이야기로 돌아가, 서로 다른 플러그인을 설치한 환경에서도 원본을 훼손하지 않고 함께 작업할 수 있게 만든 과정을 살펴볼게요.
 
-## [sort1] 시리즈 읽기
+## [sort1] 10. 시리즈 읽기
 - 이전 글  [\[Part 5.\] 음악 프로젝트에 Git과 3-way Merge 구현하기](/posts/ayotbi-git-collaboration)
 - 다음 글  [\[Part 7.\] 서로 다른 플러그인 환경에서도 협업할 수 있는 DAW 만들기](/posts/ayotbi-missing-plugins)
 - 시리즈 첫 글  [\[Part 1.\] 음악을 만들던 개발자가 DAW를 만들기까지](/posts/ayotbi-architecture)

@@ -120,7 +120,7 @@ Warp 마커는 원본 WAV의 절대 샘플 위치와 곡 기준 tick 위치를 �
 
 다음 글에서는 오디오와 MIDI를 동시에 녹음할 때 생겼던 동기화 문제와, 녹음 결과를 하나의 안전한 편집으로 묶은 경험을 나눠 볼게요.
 
-## [sort1] 시리즈 읽기
+## [sort1] 6. 시리즈 읽기
 - 이전 글  [\[Part 1.\] 음악을 만들던 개발자가 DAW를 만들기까지](/posts/ayotbi-architecture)
 - 다음 글  [\[Part 3.\] 오디오와 MIDI를 동시에 녹음하는 엔진 구현기](/posts/ayotbi-recording-rendering)
 - 시리즈 첫 글  [\[Part 1.\] 음악을 만들던 개발자가 DAW를 만들기까지](/posts/ayotbi-architecture)

@@ -101,7 +101,7 @@ Tracktion과 JUCE를 연결한 뒤 합성 WAV를 렌더링해 게인 변경과 U
 
 다음 글에서는 트랙과 클립을 옮길 때 모델과 재생 상태를 어긋나지 않게 묶어 주는 편집 엔진 구조를 살펴볼게요.
 
-## [sort1] 시리즈 읽기
+## [sort1] 5. 시리즈 읽기
 - 다음 글 [\[Part 2.\] DAW의 편집 엔진은 어떻게 동작할까?](/posts/ayotbi-edit-engine)
 - [\[Part 3.\] 오디오와 MIDI를 동시에 녹음하는 엔진 구현기](/posts/ayotbi-recording-rendering)
 - [\[Part 4.\] Local-first DAW의 저장과 복구 시스템 구축기](/posts/ayotbi-project-storage-recovery)

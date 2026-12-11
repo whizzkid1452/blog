@@ -92,7 +92,7 @@ SQLite 안에서는 최근 16개의 기록과 가장 최근의 완전한 플러�
 
 곡의 상태와 파일 참조를 이렇게 해시와 스냅샷으로 깔끔하게 묶어 둔 덕분에, 다음 단계인 Git 버전 관리와 브랜치 비교도 훨씬 자연스럽게 연결할 수 있었어요. 다음 편에서는 음악 프로젝트에 Git과 3-way Merge를 어떻게 구현했는지 살펴볼게요.
 
-## [sort1] 시리즈 읽기
+## [sort1] 5. 시리즈 읽기
 - 이전 글  [\[Part 3.\] 오디오와 MIDI를 동시에 녹음하는 엔진 구현기](/posts/ayotbi-recording-rendering)
 - 다음 글  [\[Part 5.\] 음악 프로젝트에 Git과 3-way Merge 구현하기](/posts/ayotbi-git-collaboration)
 - 시리즈 첫 글  [\[Part 1.\] 음악을 만들던 개발자가 DAW를 만들기까지](/posts/ayotbi-architecture)
