@@ -112,3 +112,9 @@
   min-width: 0;
   margin: 0;
 }
+
+@media (max-width: 640px) {
+  .article [data-til-gallery] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
