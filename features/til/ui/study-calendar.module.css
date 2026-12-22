@@ -37,6 +37,15 @@
   font: 700 23px/1.4 var(--font-geist-mono);
   letter-spacing: -0.04em;
 }
+.heading a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--calendar-accent);
+  text-underline-offset: 4px;
+}
+.heading a:is(:hover, :focus-visible) {
+  color: var(--calendar-accent);
+}
 .toolbar {
   display: flex;
   flex: none;

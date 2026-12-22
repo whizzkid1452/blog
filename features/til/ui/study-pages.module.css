@@ -101,3 +101,14 @@
   border-bottom: 1px solid var(--color-border);
   padding-bottom: 28px;
 }
+
+.article [data-til-gallery] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 2vw, 16px);
+  margin-block: 0 24px;
+}
+.article [data-til-gallery] > p:has(> [data-markdown-image-trigger]) {
+  min-width: 0;
+  margin: 0;
+}

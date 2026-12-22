@@ -41,7 +41,9 @@ export default async function StudyPage({ params }: StudyPageProps) {
       </Link>
       <article className={styles.article}>
         <header className={`${styles.header} ${styles.articleHeader}`}>
-          <p className={styles.eyebrow}>TODAY I LEARNED</p>
+          <p className={styles.eyebrow}>
+            <Link href="/til#study-list-heading">TODAY I LEARNED</Link>
+          </p>
           <p className={styles.muted}>
             <time dateTime={entry.date}>{entry.date}</time> · 한국 시간 (Asia/Seoul)
           </p>
