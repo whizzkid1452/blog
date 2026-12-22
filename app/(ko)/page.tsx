@@ -16,7 +16,12 @@ export default function Home() {
       posts={posts}
       headerVariant="none"
       beforePosts={
-        <StudyCalendar entries={getStudyCalendarEntries()} today={getKoreanToday()} showMobileAgenda={false} />
+        <StudyCalendar
+          entries={getStudyCalendarEntries()}
+          today={getKoreanToday()}
+          showMobileAgenda={false}
+          linkToBoard
+        />
       }
     />
   );

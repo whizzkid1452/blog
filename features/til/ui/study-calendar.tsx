@@ -3,7 +3,7 @@
 import * as Tooltip from '@radix-ui/react-tooltip';
 import Link from 'next/link';
 import { useState } from 'react';
-import { IS_TIL_DETAIL_ENABLED } from '../config/til-publication';
+import { IS_TIL_BOARD_ENABLED, IS_TIL_DETAIL_ENABLED } from '../config/til-publication';
 import { formatStudyMonth, getStudyMonthWeeks, moveStudyMonth, type StudyCalendarEntry } from '../model/study-entry';
 import styles from './study-calendar.module.css';
 import { StudyCalendarTopics } from './study-calendar-topics';
@@ -12,6 +12,7 @@ interface StudyCalendarProps {
   entries: StudyCalendarEntry[];
   today: string;
   title?: string;
+  linkToBoard?: boolean;
   showMobileAgenda?: boolean;
 }
 
@@ -21,6 +22,7 @@ export function StudyCalendar({
   entries,
   today,
   title = 'Today I Learned',
+  linkToBoard = false,
   showMobileAgenda = true,
 }: StudyCalendarProps) {
   const [month, setMonth] = useState(today.slice(0, 7));
@@ -32,7 +34,15 @@ export function StudyCalendar({
     <div className={styles.calendarGroup}>
       <section className={styles.calendar} aria-label={title}>
         <header className={styles.calendarHeader}>
-          <h2 className={styles.heading}>{title}</h2>
+          <h2 className={styles.heading}>
+            {linkToBoard && IS_TIL_BOARD_ENABLED ? (
+              <Link href="/til#study-list-heading" title="TIL 전체 글 보기">
+                {title}
+              </Link>
+            ) : (
+              title
+            )}
+          </h2>
           <div className={styles.toolbar}>
             <button
               type="button"
