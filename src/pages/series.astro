@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from '../components/PostList.astro';
+import { getPublicPostIndex } from '../lib/content';
+const series = (await getPublicPostIndex()).getSeries();
+---
+<BaseLayout title="시리즈">
+  <h1>시리즈</h1>
+  {series.map(group => <section id={group.name}><h2>{group.name}</h2><PostList posts={group.posts} /></section>)}
+</BaseLayout>

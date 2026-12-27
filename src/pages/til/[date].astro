@@ -1,0 +1,25 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MarkdownArticle from '../../components/MarkdownArticle.astro';
+import { getPublicTil } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const entries = await getPublicTil();
+  return entries.map(entry => ({ params: { date: entry.data.date }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+<BaseLayout title={entry.data.title} description={entry.data.description}>
+  <article>
+    <header class="article-header">
+      <time class="meta" datetime={entry.data.date}>{entry.data.date}</time>
+      <h1>{entry.data.title}</h1>
+      <p>{entry.data.description}</p>
+      <div class="tags">{entry.data.topics.map(topic => <span>{topic}</span>)}</div>
+    </header>
+    <MarkdownArticle headings={headings}><Content /></MarkdownArticle>
+  </article>
+  <div class="article-footer"><a href="/til">← TIL 목록</a></div>
+</BaseLayout>

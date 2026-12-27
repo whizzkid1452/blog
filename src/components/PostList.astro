@@ -1,0 +1,18 @@
+---
+import type { PostSummary } from '../../features/posts/model/post';
+interface Props { posts: PostSummary[]; searchable?: boolean; }
+const { posts, searchable = false } = Astro.props;
+---
+<ul class="archive">
+  {posts.map(post => (
+    <li class="archive-item" data-search={searchable ? [post.title, post.description, ...post.tags, post.series?.name].filter(Boolean).join(' ').toLowerCase() : undefined}>
+      <time class="meta" datetime={post.date}>{post.date}</time>
+      <h2><a href={`/posts/${post.slug}`}>{post.title}</a></h2>
+      {post.description && <p>{post.description}</p>}
+      <div class="tags">
+        {post.series && <a href={`/series#${encodeURIComponent(post.series.name)}`}>{post.series.name} {post.series.order}편</a>}
+        {post.tags.map(tag => <a href={`/tags/${encodeURIComponent(tag)}`}>#{tag}</a>)}
+      </div>
+    </li>
+  ))}
+</ul>

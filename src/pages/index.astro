@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from '../components/PostList.astro';
+import { getPublicPostIndex } from '../lib/content';
+const posts = (await getPublicPostIndex()).getPostSummaries();
+---
+<BaseLayout title="개발 로그">
+  <h1>개발 로그</h1>
+  <PostList posts={posts} />
+</BaseLayout>

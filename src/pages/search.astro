@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from '../components/PostList.astro';
+import { getPublicPostIndex } from '../lib/content';
+const posts = (await getPublicPostIndex()).getPostSummaries();
+---
+<BaseLayout title="검색" noIndex>
+  <h1>검색</h1>
+  <form class="search-form" id="search-form" action="/search">
+    <input id="search-input" type="search" name="q" placeholder="글 제목, 태그 검색" aria-label="검색어" />
+    <button class="action" type="submit">검색</button>
+  </form>
+  <p id="result-count" class="meta" aria-live="polite">{posts.length}개</p>
+  <PostList posts={posts} searchable />
+  <script>
+    const input = document.querySelector<HTMLInputElement>('#search-input');
+    const form = document.querySelector<HTMLFormElement>('#search-form');
+    const rows = [...document.querySelectorAll<HTMLElement>('[data-search]')];
+    const count = document.querySelector('#result-count');
+    function search() {
+      const query = (input?.value ?? '').trim().toLowerCase();
+      const tokens = query.split(/\s+/).filter(Boolean);
+      let visible = 0;
+      rows.forEach(row => {
+        const matched = tokens.every(token => (row.dataset.search ?? '').includes(token));
+        row.hidden = !matched;
+        if (matched) visible++;
+      });
+      if (count) count.textContent = `${visible}개`;
+    }
+    if (input) input.value = new URLSearchParams(location.search).get('q') ?? '';
+    search();
+    input?.addEventListener('input', search);
+    form?.addEventListener('submit', event => {
+      event.preventDefault();
+      const url = new URL(location.href);
+      const value = input?.value.trim() ?? '';
+      if (value) url.searchParams.set('q', value); else url.searchParams.delete('q');
+      history.replaceState(null, '', url);
+      search();
+    });
+  </script>
+</BaseLayout>

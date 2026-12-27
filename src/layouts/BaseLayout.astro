@@ -1,0 +1,64 @@
+---
+import '../../app/styles/theme.css';
+import '../styles/global.css';
+import { SITE_NAME, SITE_DESCRIPTION, SITE_AUTHOR_URL, DEFAULT_OG_IMAGE_PATH } from '../../shared/config/site-config';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noIndex?: boolean;
+  image?: string;
+}
+const { title, description = SITE_DESCRIPTION, noIndex = false, image = DEFAULT_OG_IMAGE_PATH } = Astro.props;
+const pageTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
+const ogImage = new URL(image, Astro.site ?? Astro.url);
+const pathname = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="application/rss+xml" title={SITE_NAME} href="/feed.xml" />
+    {noIndex && <meta name="robots" content="noindex,follow" />}
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem('blog-color-theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div class="site">
+      <header class="site-header">
+        <a class="brand" href="/">{SITE_NAME}</a>
+        <nav aria-label="주요 메뉴">
+          <a href="/til" aria-current={pathname.startsWith('/til') ? 'page' : undefined}>TIL</a>
+          <a href="/search" aria-current={pathname.startsWith('/search') ? 'page' : undefined}>검색</a>
+          <button id="theme-toggle" type="button" aria-label="색상 테마 변경" title="색상 테마 변경">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 3.8 8.5 8.5 0 1 0 20 15.2Z" /></svg>
+          </button>
+        </nav>
+      </header>
+      <main><slot /></main>
+      <footer><a href={SITE_AUTHOR_URL}>GitHub</a><span aria-hidden="true">/</span><a href="/feed.xml">RSS</a></footer>
+    </div>
+    <script>
+      document.getElementById('theme-toggle')?.addEventListener('click', () => {
+        const root = document.documentElement;
+        const current = root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        const next = current === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try { localStorage.setItem('blog-color-theme', next); } catch {}
+      });
+    </script>
+  </body>
+</html>

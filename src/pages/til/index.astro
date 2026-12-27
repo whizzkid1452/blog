@@ -1,0 +1,79 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPublicTil } from '../../lib/content';
+const entries = await getPublicTil();
+const dates = entries.map(entry => entry.data.date);
+---
+<BaseLayout title="TIL">
+  <h1>TIL</h1>
+  <details class="calendar-details">
+    <summary>달력으로 보기</summary>
+    <div id="study-calendar" data-dates={JSON.stringify(dates)}></div>
+  </details>
+  <p class="meta">{entries.length}편</p>
+  <ul class="archive">
+    {entries.map(entry => <li class="archive-item">
+      <time class="meta" datetime={entry.data.date}>{entry.data.date}</time>
+      <h2><a href={`/til/${entry.data.date}`}>{entry.data.title}</a></h2>
+      <p>{entry.data.description}</p>
+      <div class="tags">{entry.data.topics.map(topic => <span>{topic}</span>)}</div>
+    </li>)}
+  </ul>
+  <script>
+    const calendar = document.querySelector<HTMLElement>('#study-calendar');
+    if (calendar) {
+      const dates = new Set<string>(JSON.parse(calendar.dataset.dates ?? '[]'));
+      const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      let [year, month] = today.split('-').map(Number);
+      function renderCalendar() {
+        if (!calendar) return;
+        calendar.replaceChildren();
+        const controls = document.createElement('div');
+        controls.className = 'calendar-controls';
+        for (const [label, offset] of [['‹', -1], ['›', 1]] as const) {
+          const button = document.createElement('button');
+          button.textContent = label;
+          button.type = 'button';
+          button.setAttribute('aria-label', offset < 0 ? '이전 달' : '다음 달');
+          button.onclick = () => {
+            const next = new Date(Date.UTC(year, month - 1 + offset, 1));
+            year = next.getUTCFullYear(); month = next.getUTCMonth() + 1;
+            renderCalendar();
+          };
+          controls.append(button);
+          if (offset < 0) {
+            const title = document.createElement('strong');
+            title.textContent = `${year}년 ${month}월`;
+            controls.append(title);
+          }
+        }
+        calendar.append(controls);
+        const grid = document.createElement('div');
+        grid.className = 'calendar-grid';
+        for (const day of ['일','월','화','수','목','금','토']) {
+          const cell = document.createElement('span'); cell.textContent = day; grid.append(cell);
+        }
+        for (let i = 0; i < new Date(Date.UTC(year, month - 1, 1)).getUTCDay(); i++) grid.append(document.createElement('span'));
+        const monthDays = new Date(Date.UTC(year, month, 0)).getUTCDate();
+        for (let day = 1; day <= monthDays; day++) {
+          const date = `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+          if (dates.has(date)) {
+            const link = document.createElement('a');
+            link.href = `/til/${date}`; link.textContent = String(day); link.setAttribute('aria-label', date); grid.append(link);
+          } else {
+            const cell = document.createElement('span'); cell.textContent = String(day); grid.append(cell);
+          }
+        }
+        calendar.append(grid);
+      }
+      renderCalendar();
+    }
+  </script>
+  <style is:global>
+    .calendar-controls { display:flex; align-items:center; justify-content:space-between; margin: 16px 0; }
+    .calendar-controls button { background:var(--console-reading); border:1px solid var(--color-border); padding:4px 16px; border-radius:4px; cursor:pointer; }
+    .calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; text-align:center; }
+    .calendar-grid > * { padding:6px 0; color:var(--color-text-muted); }
+    .calendar-grid a { border-radius:3px; background:var(--console-mint); color:var(--console-mint-ink); font-weight:650; }
+  </style>
+</BaseLayout>

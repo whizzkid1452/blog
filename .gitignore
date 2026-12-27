@@ -48,3 +48,8 @@ work-log
 .vercel
 .env*
 !.env.example
+
+# Astro build and generated CMS assets
+/.astro/
+/dist/
+/public/admin/vendor/
