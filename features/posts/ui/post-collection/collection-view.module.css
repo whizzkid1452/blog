@@ -109,3 +109,33 @@
     padding: 20px;
   }
 }
+
+:global([data-compact-lists='true']) .pageShell {
+  gap: 16px;
+}
+:global([data-compact-lists='true']) .postList {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+:global([data-compact-lists='true']) .header {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+:global([data-compact-lists='true']) .seriesList {
+  gap: 24px;
+}
+:global([data-compact-lists='true']) .seriesSection {
+  gap: 5px;
+}
+:global([data-compact-lists='true']) .seriesTitle {
+  font-size: 17px;
+}

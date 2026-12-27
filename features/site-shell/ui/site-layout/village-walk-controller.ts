@@ -31,7 +31,6 @@ interface ControllerOptions {
   player: HTMLElement;
   canvas: HTMLCanvasElement;
   marker: HTMLElement;
-  entryHint: HTMLElement;
   destinations: VillageDestination[];
   onStart: () => void;
   onArrival: (href: string) => void;
@@ -44,7 +43,6 @@ export function createVillageWalkController({
   player,
   canvas,
   marker,
-  entryHint,
   destinations,
   onStart,
   onArrival,
@@ -61,19 +59,40 @@ export function createVillageWalkController({
   let facing: 'left' | 'right' | 'up' | 'down' = 'down';
   let lastPose = '';
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const pointer = matchMedia('(pointer: coarse)');
+  const landmarks = new Map(
+    Array.from(scene.querySelectorAll<HTMLElement>('[data-destination]')).map(element => [
+      element.dataset.destination,
+      element,
+    ])
+  );
+  let lastNearby: string | undefined;
+  let lastEnterable: string | undefined;
   const stopRoute = () => {
     steps = [];
     arrival = undefined;
     marker.hidden = true;
   };
-  const nearby = () => {
+  const nearby = (radius = 27) => {
     const [x, y] = coordinates(current);
     return destinations.find(destination => {
       const [dx, dy] = coordinates(nodePosition(destination.node));
-      return Math.hypot(x - dx, y - dy) < 27;
+      return Math.hypot(x - dx, y - dy) < radius;
     });
   };
+  function updateLandmarks() {
+    const close = nearby(112)?.id;
+    const enterable = !steps.length && !held.size ? nearby()?.id : undefined;
+    if (close !== lastNearby) {
+      if (lastNearby) landmarks.get(lastNearby)?.removeAttribute('data-nearby');
+      if (close) landmarks.get(close)?.setAttribute('data-nearby', 'true');
+      lastNearby = close;
+    }
+    if (enterable !== lastEnterable) {
+      if (lastEnterable) landmarks.get(lastEnterable)?.removeAttribute('data-enterable');
+      if (enterable) landmarks.get(enterable)?.setAttribute('data-enterable', 'true');
+      lastEnterable = enterable;
+    }
+  }
   function paint(dt: number, dx = 0, dy = 0, immediate = false) {
     const [x, y] = coordinates(current);
     const moving = Math.hypot(dx, dy) > 0.02;
@@ -102,7 +121,7 @@ export function createVillageWalkController({
       : (viewport.clientWidth - width) / 2;
     cameraX = immediate || motion.matches ? targetX : cameraX + (targetX - cameraX) * Math.min(1, dt * 12);
     scene.style.transform = `translate(${cameraX.toFixed(2)}px, ${(viewport.clientHeight - height) / 2}px)`;
-    entryHint.hidden = !canUseKeyboard() || steps.length > 0 || held.size > 0 || !nearby() || pointer.matches;
+    updateLandmarks();
     return Math.abs(targetX - cameraX) > 0.3;
   }
   function schedule() {

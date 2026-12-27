@@ -7,7 +7,7 @@ const { currentPathname } = vi.hoisted(() => ({ currentPathname: { value: '/' } 
 vi.mock('next/navigation', () => ({ usePathname: () => currentPathname.value, useRouter: () => ({ push: vi.fn() }) }));
 
 describe('SiteLayout', () => {
-  it('renders a single accessible menu, theme toggle and floating main window', () => {
+  it('starts with the unobstructed village, one accessible menu and a hidden record window', () => {
     currentPathname.value = '/';
     const markup = renderToStaticMarkup(
       <SiteLayout locale="ko" tags={['audio']} posts={[]}>
@@ -16,8 +16,12 @@ describe('SiteLayout', () => {
     );
     expect(markup).toContain('aria-label="블로그 메뉴 열기"');
     expect(markup).toContain('data-mobile-navigation-trigger="true"');
-    expect(markup.match(/data-theme-toggle="true"/g)).toHaveLength(1);
-    expect(markup).toContain('data-village-window="true"');
+    expect(markup.match(/data-mobile-navigation-trigger="true"/g)).toHaveLength(1);
+    expect(markup).not.toContain('data-theme-toggle="true"');
+    expect(markup).toMatch(/<main[^>]*hidden=""[^>]*data-village-window="true"/);
+    expect(markup).toContain('data-window-open="false"');
+    expect(markup).toContain('data-compact-lists="true"');
+    expect(markup).not.toContain('aria-label="마을 이동"');
     expect(markup).toContain('최근 기록');
     expect(markup).toContain('<p>Content</p>');
     expect(markup).toContain('soundland-village.webp');
@@ -35,6 +39,9 @@ describe('SiteLayout', () => {
       </SiteLayout>
     );
     expect(markup).toContain('>Example post</p>');
+    expect(markup).toMatch(/<main[^>]*data-village-window="true"/);
+    expect(markup).not.toMatch(/<main[^>]*hidden=""/);
+    expect(markup).toContain('data-window-open="true"');
     expect(markup).toContain('<p>Content</p>');
   });
   it('provides real hrefs for landmarks with no private-post links', () => {

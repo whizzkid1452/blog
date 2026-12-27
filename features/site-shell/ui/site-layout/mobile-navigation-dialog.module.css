@@ -1,14 +1,14 @@
 .mobileNavigationTrigger {
   display: inline-flex;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--console-ink);
-  border-radius: 3px;
+  border: 1px solid var(--console-ink);
+  border-radius: 2px;
   background: var(--console-paper);
   color: var(--color-text-primary);
-  box-shadow: 3px 3px 0 var(--console-shadow);
+  box-shadow: 2px 2px 0 var(--console-shadow);
   font-size: 20px;
   cursor: pointer;
 }
@@ -34,7 +34,7 @@
   display: flex;
   width: min(360px, calc(100vw - 40px));
   flex-direction: column;
-  gap: 28px;
+  gap: 18px;
   overflow-y: auto;
   border-right: 3px solid var(--console-ink);
   background: var(--console-paper);
@@ -58,13 +58,13 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 16px;
+  gap: 8px;
 }
 
 .mobileNavigationBody {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 18px;
 }
 
 .mobileNavigationCloseButton {
@@ -88,4 +88,53 @@
   border-color: var(--color-link);
   color: var(--color-link);
   outline: none;
+}
+
+.menuTitle {
+  margin: 0 auto 0 0;
+  font-size: 14px;
+  font-weight: 750;
+}
+.menuAction {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 42px;
+  padding: 6px 10px;
+  border: 1px solid var(--console-line);
+  background: transparent;
+  color: var(--color-text-primary);
+  font: 600 13px var(--font-geist-sans);
+  text-align: left;
+  cursor: pointer;
+}
+.menuAction:hover,
+.menuAction:focus-visible {
+  background: var(--console-screen);
+}
+.exploreMenu summary {
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 650;
+}
+.exploreMenu[open] summary {
+  margin-bottom: 8px;
+}
+.exploreMenu > div {
+  display: grid;
+  gap: 3px;
+}
+.walkInstruction {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  margin: 8px 0 0;
+}
+.listPreference {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--color-text-secondary);
 }

@@ -6,12 +6,10 @@ import { IS_TIL_BOARD_ENABLED } from '@/features/til/config/til-publication';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { getVillageDestinations } from '../../model/village-destinations';
-import { ThemeToggle } from '../theme-toggle/theme-toggle';
+import { getVillageDestinations, type VillageDestination } from '../../model/village-destinations';
 import { MobileNavigationDialog } from './mobile-navigation-dialog';
 import { resolveSiteHeaderTitle } from './site-header-title';
-import { VillageScene } from './village-scene';
-import { drawRabbit } from './village-rabbit';
+import { VillageScene, type VillageSceneHandle } from './village-scene';
 import styles from './site-layout.module.css';
 
 interface SiteLayoutProps {
@@ -27,32 +25,58 @@ const RESUME_URL = 'https://elderly-mosquito-87f.notion.site/Front-End-Engineer-
 export function SiteLayout({ children, locale, tags, posts }: SiteLayoutProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const [windowState, setWindowState] = useState({ pathname, open: true });
-  const brandCanvas = useRef<HTMLCanvasElement>(null);
   const home = pathname === '/';
+  const [windowState, setWindowState] = useState({ pathname, open: !home, pendingHome: false });
+  const [compactLists, setCompactLists] = useState(true);
+  const scene = useRef<VillageSceneHandle>(null);
   const destinations = useMemo(() => getVillageDestinations(tags, IS_TIL_BOARD_ENABLED), [tags]);
-  if (windowState.pathname !== pathname) setWindowState({ pathname, open: true });
-  const windowOpen = windowState.pathname !== pathname || windowState.open;
+  const windowOpen = windowState.pathname === pathname ? windowState.open : !home || windowState.pendingHome;
+  if (windowState.pathname !== pathname) setWindowState({ pathname, open: windowOpen, pendingHome: false });
   const title = home ? '최근 기록' : resolveSiteHeaderTitle({ locale, pathname, posts });
   const closeWindow = useCallback(() => {
-    setWindowState({ pathname, open: false });
+    setWindowState({ pathname, open: false, pendingHome: false });
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [pathname]);
-  const openWindow = useCallback(() => setWindowState({ pathname, open: true }), [pathname]);
+  const openWindow = useCallback(() => setWindowState({ pathname, open: true, pendingHome: false }), [pathname]);
   const onArrival = useCallback(
     (href: string) => {
-      if (href === pathname) openWindow();
-      else {
+      const targetPath = href.split(/[?#]/)[0];
+      if (targetPath === pathname) {
+        openWindow();
+        if (href !== pathname) router.push(href);
+      } else {
+        if (targetPath === '/') setWindowState({ pathname, open: false, pendingHome: true });
         router.push(href);
-        // Also restore the panel for same-path hash or search navigation.
-        if (href.split(/[?#]/)[0] === pathname) openWindow();
       }
     },
     [openWindow, pathname, router]
   );
+  const onVisit = useCallback(
+    (destination: VillageDestination) => {
+      if (!scene.current?.visit(destination)) onArrival(destination.href);
+    },
+    [onArrival]
+  );
+
+  // A bookmarked home section still opens its content, even though the default
+  // landing experience is now an unobstructed village.
   useEffect(() => {
-    if (brandCanvas.current) drawRabbit(brandCanvas.current);
-  }, []);
+    if (!home) return;
+    function revealHash() {
+      const hash = window.location.hash;
+      if (hash === '#post-archive' || hash === '#study-calendar') {
+        openWindow();
+        if (hash === '#study-calendar') {
+          const calendar = document.getElementById('study-calendar');
+          if (calendar instanceof HTMLDetailsElement) calendar.open = true;
+        }
+      }
+    }
+    revealHash();
+    window.addEventListener('hashchange', revealHash);
+    return () => window.removeEventListener('hashchange', revealHash);
+  }, [home, openWindow]);
+
   // Escape never interferes with a Radix or image viewer dialog.
   useEffect(() => {
     function handleEscape(event: KeyboardEvent) {
@@ -63,7 +87,7 @@ export function SiteLayout({ children, locale, tags, posts }: SiteLayoutProps) {
         windowOpen
       ) {
         closeWindow();
-        document.querySelector<HTMLElement>('[aria-label="도트 마을, 방향키로 이동"]')?.focus({ preventScroll: true });
+        scene.current?.focus();
       }
     }
     window.addEventListener('keydown', handleEscape);
@@ -71,8 +95,9 @@ export function SiteLayout({ children, locale, tags, posts }: SiteLayoutProps) {
   }, [closeWindow, windowOpen]);
 
   return (
-    <div className={styles.siteShell} data-home={home}>
+    <div className={styles.siteShell} data-home={home} data-compact-lists={compactLists}>
       <VillageScene
+        ref={scene}
         destinations={destinations}
         windowOpen={windowOpen}
         home={home}
@@ -80,34 +105,30 @@ export function SiteLayout({ children, locale, tags, posts }: SiteLayoutProps) {
         onArrival={onArrival}
       />
       <header className={styles.topControls}>
-        <Link className={styles.brand} href="/" onClick={home ? openWindow : undefined}>
-          <canvas ref={brandCanvas} width={24} height={24} aria-hidden="true" />
-          <span>
-            <strong>앨리스의 토끼굴</strong>
-            <small>ALICE IN SOUNDLAND</small>
-          </span>
-        </Link>
-        <div className={styles.utilityControls}>
-          {!windowOpen && (
-            <button type="button" className={styles.utilityButton} onClick={openWindow} data-reopen-window>
-              기록 열기
-            </button>
-          )}
-          <MobileNavigationDialog
-            locale={locale}
-            githubProfileUrl={GITHUB_PROFILE_URL}
-            resumeUrl={RESUME_URL}
-            tags={tags}
-            onNavigate={openWindow}
-          />
-          <ThemeToggle locale={locale} />
-        </div>
+        <MobileNavigationDialog
+          locale={locale}
+          githubProfileUrl={GITHUB_PROFILE_URL}
+          resumeUrl={RESUME_URL}
+          tags={tags}
+          destinations={destinations}
+          compactLists={compactLists}
+          currentWindowLabel={home ? '최근 기록' : '현재 기록'}
+          onToggleCompact={() => setCompactLists(value => !value)}
+          onOpenWindow={openWindow}
+          onNavigate={href => {
+            if (href === '/') closeWindow();
+            else if (href.split(/[?#]/)[0] === pathname) openWindow();
+          }}
+          onVisit={onVisit}
+          onMenuOpen={() => scene.current?.cancel()}
+          onReturnToVillage={() => scene.current?.focus()}
+        />
       </header>
       <div className={styles.windowArea}>
         <main className={styles.mainContent} hidden={!windowOpen} data-village-window>
           <header className={styles.windowBar}>
             {!home && (
-              <Link href="/" className={styles.windowButton} aria-label="홈으로">
+              <Link href="/" className={styles.windowButton} aria-label="마을로 돌아가기">
                 ‹
               </Link>
             )}
@@ -117,9 +138,7 @@ export function SiteLayout({ children, locale, tags, posts }: SiteLayoutProps) {
               className={styles.windowButton}
               onClick={() => {
                 closeWindow();
-                document
-                  .querySelector<HTMLElement>('[aria-label="도트 마을, 방향키로 이동"]')
-                  ?.focus({ preventScroll: true });
+                scene.current?.focus();
               }}
               aria-label="창 닫기"
             >
