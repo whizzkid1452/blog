@@ -95,9 +95,11 @@
 .siteShell[data-home='true'] .mainContent {
   width: min(100%, 460px);
   align-self: center;
+  margin-block-end: min(220px, 22dvh);
 }
 .siteShell[data-home='true'] .mainContent:has(details[open]) {
   width: min(100%, 960px);
+  margin-block-end: 0;
 }
 .windowBar {
   display: flex;
