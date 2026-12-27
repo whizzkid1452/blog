@@ -1,4 +1,4 @@
-import { PostListView } from '@/features/posts/ui/post-list/post-list-view';
+import { VillageHome } from '@/features/site-shell/ui/site-layout/village-home';
 import { getPostIndex } from '@/features/posts/server/post-repository';
 import { createHomeMetadata } from '@/features/posts/seo/seo-metadata';
 import type { Metadata } from 'next';
@@ -12,10 +12,9 @@ export default function Home() {
   const posts = getPostIndex().getPostSummaries();
 
   return (
-    <PostListView
+    <VillageHome
       posts={posts}
-      headerVariant="none"
-      beforePosts={
+      calendar={
         <StudyCalendar
           entries={getStudyCalendarEntries()}
           today={getKoreanToday()}

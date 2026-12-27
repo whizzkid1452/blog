@@ -1,15 +1,11 @@
 'use client';
 
-import type { PostSummary } from '@/features/posts/model/post';
 import type { Locale } from '@/shared/i18n/i18n';
 import { getUiMessages } from '@/shared/i18n/i18n';
 import * as Dialog from '@radix-ui/react-dialog';
-import { usePathname } from 'next/navigation';
 import type { MouseEvent } from 'react';
 import { useState } from 'react';
 import { SiteNavigationContent } from './site-navigation-content';
-import { resolveSiteHeaderTitle } from './site-header-title';
-import { useSiteHeaderVisibility } from './site-header-visibility';
 import styles from './mobile-navigation-dialog.module.css';
 import accessibilityStyles from './visually-hidden.module.css';
 
@@ -18,7 +14,7 @@ interface MobileNavigationDialogProps {
   githubProfileUrl: string;
   resumeUrl: string;
   tags: string[];
-  posts: PostSummary[];
+  onNavigate: () => void;
 }
 
 export function MobileNavigationDialog({
@@ -26,43 +22,28 @@ export function MobileNavigationDialog({
   githubProfileUrl,
   resumeUrl,
   tags,
-  posts,
+  onNavigate,
 }: MobileNavigationDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const pathname = usePathname();
   const messages = getUiMessages(locale);
-  const siteHeaderTitle = resolveSiteHeaderTitle({ locale, pathname, posts });
-  const isSiteHeaderVisible = useSiteHeaderVisibility();
 
   const closeAfterNavigation = (event: MouseEvent<HTMLElement>) => {
     if (event.target instanceof Element && event.target.closest('a') !== null) {
       setIsOpen(false);
+      onNavigate();
     }
   };
 
   return (
     <Dialog.Root open={isOpen} onOpenChange={setIsOpen}>
-      <header
-        className={styles.siteHeader}
-        data-liquid-glass="bar"
-        data-site-header="true"
-        data-site-header-visible={isSiteHeaderVisible}
-        aria-hidden={!isSiteHeaderVisible}
-        inert={!isSiteHeaderVisible}
+      <Dialog.Trigger
+        className={styles.mobileNavigationTrigger}
+        data-mobile-navigation-trigger="true"
+        type="button"
+        aria-label={messages.openBlogNavigationLabel}
       >
-        <Dialog.Trigger
-          className={styles.mobileNavigationTrigger}
-          data-mobile-navigation-trigger="true"
-          data-motion="pressable"
-          type="button"
-          aria-label={messages.openBlogNavigationLabel}
-        >
-          <span className={styles.mobileNavigationTriggerIcon} aria-hidden="true" />
-        </Dialog.Trigger>
-        <p className={styles.siteHeaderTitle} title={siteHeaderTitle}>
-          {siteHeaderTitle}
-        </p>
-      </header>
+        <span aria-hidden="true">☰</span>
+      </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className={styles.mobileNavigationOverlay} data-motion-overlay="backdrop" />
         <Dialog.Content
