@@ -6,11 +6,11 @@
   border: solid var(--color-border);
   border-width: 1px 0;
   padding: 20px;
-  background: var(--console-paper);
+  background: transparent;
 }
 
 .article:hover {
-  background: color-mix(in srgb, var(--console-screen) 45%, var(--console-paper));
+  background: var(--console-screen);
 }
 
 .article + .article {
@@ -38,10 +38,7 @@
 }
 
 .postDate::before {
-  margin-right: 8px;
-  color: var(--color-link);
-  content: '■';
-  font-size: 8px;
+  content: none;
 }
 
 .seriesLink {
@@ -145,43 +142,53 @@
   }
 }
 
-/* The village defaults to a quiet, date-and-title archive. The existing rich
-   post card remains available through the menu's detailed-list preference. */
-:global([data-compact-lists='true']) .article {
-  background: transparent;
-  padding: 13px 8px;
-  border-width: 0 0 1px;
+.compactArticle {
+  position: relative;
+  border-bottom: 1px solid var(--color-border);
+  padding: 20px 0;
 }
-:global([data-compact-lists='true']) .article:hover {
-  background: var(--console-screen);
+
+.compactArticle:first-child {
+  border-top: 1px solid var(--color-border);
 }
-:global([data-compact-lists='true']) .postContent {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  align-items: baseline;
-  gap: 14px;
+
+.compactArticle .postContent {
+  gap: 7px;
 }
-:global([data-compact-lists='true']) .postDate::before {
-  display: none;
+
+.compactArticle .postMeta {
+  gap: 6px 10px;
 }
-:global([data-compact-lists='true']) .postTitle {
-  font-size: 15px;
+
+.compactArticle .postTitle {
+  font-size: clamp(17px, 2vw, 20px);
   font-weight: 650;
+  line-height: 1.5;
+  letter-spacing: -0.025em;
 }
-:global([data-compact-lists='true']) .seriesLink,
-:global([data-compact-lists='true']) .tagList,
-:global([data-compact-lists='true']) .postDescription,
-:global([data-compact-lists='true']) .previewImageContainer {
-  display: none;
+
+.compactArticle .postDescription {
+  font-size: 14px;
+  line-height: 1.75;
 }
+
+.compactArticle .postDate {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.compactArticle .tagLink,
+.compactArticle .seriesLink {
+  color: var(--color-text-muted);
+  font-size: 11px;
+}
+
+.compactArticle:hover .postLink {
+  color: var(--color-link);
+}
+
 @media (max-width: 640px) {
-  :global([data-compact-lists='true']) .article {
-    padding: 11px 4px;
-  }
-  :global([data-compact-lists='true']) .postContent {
-    gap: 10px;
-  }
-  :global([data-compact-lists='true']) .postTitle {
-    font-size: 14px;
+  .compactArticle {
+    padding-block: 18px;
   }
 }

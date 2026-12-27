@@ -10,14 +10,15 @@ const POST_THUMBNAIL_SIZES = '(max-width: 640px) calc(100vw - 40px), 220px';
 interface PostCardProps {
   locale?: Locale;
   post: PostSummary;
+  compact?: boolean;
 }
 
-export function PostCard({ locale = 'ko', post }: PostCardProps) {
+export function PostCard({ locale = 'ko', post, compact = false }: PostCardProps) {
   const messages = getUiMessages(locale);
   const postPath = createLocalizedPath(locale, `/posts/${post.slug}`);
 
   return (
-    <article className={styles.article}>
+    <article className={compact ? styles.compactArticle : styles.article}>
       <div className={styles.postContent}>
         <div className={styles.postMeta}>
           <time className={styles.postDate} dateTime={post.date}>
@@ -50,7 +51,7 @@ export function PostCard({ locale = 'ko', post }: PostCardProps) {
         </h2>
         {post.description == null ? null : <p className={styles.postDescription}>{post.description}</p>}
       </div>
-      {post.thumbnail == null ? null : (
+      {compact || post.thumbnail == null ? null : (
         <div className={styles.previewImageContainer}>
           <PostThumbnail src={post.thumbnail.src} alt={post.thumbnail.alt} />
         </div>

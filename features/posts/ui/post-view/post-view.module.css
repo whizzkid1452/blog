@@ -10,14 +10,13 @@
   display: flex;
   flex-direction: column;
   gap: 32px;
-  padding: clamp(4px, 2vw, 20px);
 }
 
 .header {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  border-bottom: 2px dashed var(--console-line);
+  border-bottom: 1px solid var(--color-border);
   padding-bottom: 32px;
 }
 
@@ -31,8 +30,9 @@
   margin: 0;
   color: var(--color-text-primary);
   font-size: clamp(26px, 3vw, 40px);
-  font-weight: 750;
+  font-weight: 700;
   line-height: 1.45;
+  letter-spacing: -0.035em;
 }
 
 .description {

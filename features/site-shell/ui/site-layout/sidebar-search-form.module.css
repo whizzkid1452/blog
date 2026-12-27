@@ -9,12 +9,11 @@
 .sidebarSearchInput {
   width: 100%;
   min-width: 0;
-  border: 2px solid var(--console-ink);
+  border: 1px solid var(--color-border);
   height: 52px;
-  border-radius: 2px;
+  border-radius: 6px;
   padding: 0 14px 0 48px;
   background: var(--console-reading);
-  box-shadow: inset 2px 2px 0 var(--color-border);
   color: var(--color-text-primary);
   font: inherit;
   font-size: 14px;

@@ -141,11 +141,10 @@
   justify-content: center;
   gap: 7px;
   border: 0;
-  border-radius: 2px;
+  border-radius: 6px;
   padding: 0 12px;
   color: var(--color-text-primary);
-  background: var(--console-paper);
-  box-shadow: 3px 3px 0 var(--console-shadow);
+  background: var(--console-screen);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   cursor: pointer;

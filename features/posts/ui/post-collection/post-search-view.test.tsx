@@ -29,12 +29,13 @@ describe('PostSearchView', () => {
     expect(markup).toContain('React rendering performance');
     expect(markup).not.toContain('Web Worker thumbnail pipeline');
     expect(markup).toContain('검색 결과 1개');
+    expect(markup).toContain('value="react"');
   });
 
-  it('does not duplicate the search input in the result content', () => {
+  it('renders exactly one search input in the result content', () => {
     const markup = renderToStaticMarkup(<PostSearchView posts={posts} query="" />);
 
-    expect(markup).not.toContain('type="search"');
-    expect(markup).not.toContain('id="post-search-input"');
+    expect(markup.match(/type="search"/g)).toHaveLength(1);
+    expect(markup).toContain('action="/search"');
   });
 });

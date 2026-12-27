@@ -16,14 +16,11 @@
   isolation: isolate;
   min-width: 0;
   max-width: 960px;
-  border: 2px solid var(--console-ink);
+  border: 1px solid var(--color-border);
   border-radius: 4px;
   background-color: var(--calendar-paper);
   padding: 28px 20px 12px;
   color: var(--calendar-ink);
-  box-shadow:
-    5px 5px 0 var(--console-shadow),
-    inset 3px 3px 0 var(--color-border);
 }
 .calendarHeader {
   display: flex;
@@ -64,12 +61,11 @@
 .toolbar button {
   min-width: 44px;
   min-height: 44px;
-  border: 2px solid var(--console-ink);
+  border: 1px solid var(--color-border);
   border-radius: 2px;
   background: var(--console-paper);
   padding: 0 12px;
   color: var(--calendar-ink);
-  box-shadow: 3px 3px 0 var(--console-shadow);
   font: inherit;
   font-size: 20px;
   cursor: pointer;
@@ -80,11 +76,9 @@
 }
 .toolbar button:hover {
   background: color-mix(in srgb, var(--color-link) 10%, var(--background));
-  box-shadow: 3px 3px 0 var(--console-shadow);
 }
 .toolbar button:active:not(:disabled) {
-  transform: translate(3px, 3px);
-  box-shadow: 0 0 0 var(--console-shadow);
+  background: var(--console-screen);
 }
 .toolbar button:disabled {
   opacity: 0.4;

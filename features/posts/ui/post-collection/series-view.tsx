@@ -14,9 +14,7 @@ export function SeriesView({ locale = 'ko', series }: SeriesViewProps) {
   return (
     <section className={styles.pageShell}>
       <header className={styles.header}>
-        <p className={styles.eyebrow}>Collections</p>
         <h1 className={styles.title}>시리즈</h1>
-        <p className={styles.description}>{messages.description}</p>
       </header>
 
       {series.length > 0 ? (
@@ -29,7 +27,7 @@ export function SeriesView({ locale = 'ko', series }: SeriesViewProps) {
               </header>
               <div className={styles.seriesPostList}>
                 {postSeries.posts.map(post => (
-                  <PostCard key={post.slug} locale={locale} post={post} />
+                  <PostCard key={post.slug} locale={locale} post={post} compact />
                 ))}
               </div>
             </section>
@@ -44,14 +42,12 @@ export function SeriesView({ locale = 'ko', series }: SeriesViewProps) {
 
 const SERIES_MESSAGES = {
   ko: {
-    description: '기술적 임팩트가 큰 시리즈부터, 각 시리즈 안에서는 읽는 순서대로 모았습니다.',
     empty: '등록된 시리즈가 없습니다.',
     postCount: (count: number) => `${count}개 글`,
   },
 } satisfies Record<Locale, SeriesMessages>;
 
 interface SeriesMessages {
-  description: string;
   empty: string;
   postCount: (count: number) => string;
 }

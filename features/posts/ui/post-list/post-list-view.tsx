@@ -1,6 +1,5 @@
 import type { Locale } from '@/shared/i18n/i18n';
-import { SITE_NAME } from '@/shared/config/site-config';
-import { PixelIcon } from '@/shared/ui/pixel-icon/pixel-icon';
+import { SITE_NAME, SITE_DESCRIPTION } from '@/shared/config/site-config';
 import type { PostSummary } from '../../model/post';
 import type { ReactNode } from 'react';
 import { PostCard } from '../post-card/post-card';
@@ -23,7 +22,7 @@ export function PostListView({
   posts,
   eyebrow,
   title = SITE_NAME,
-  description = '빠르게 훑고 지나가기보다, 앨리스가 흰 토끼를 따라 토끼굴로 들어가듯 끝까지 파고드는 개발을 지향합니다.',
+  description = SITE_DESCRIPTION,
   headerVariant = 'intro',
   emptyMessage = 'No posts published yet.',
   headerActions,
@@ -33,21 +32,9 @@ export function PostListView({
     <section className={styles.pageShell}>
       {headerVariant === 'intro' ? (
         <header className={styles.header}>
-          <span className={styles.consoleLabel} aria-hidden="true">
-            <PixelIcon name="gamepad" /> DEVELOPER&apos;S SAVE POINT
-          </span>
           {eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}
           <h1 className={styles.title}>{title}</h1>
           <p className={styles.description}>{description}</p>
-
-          <div className={styles.consoleActions}>
-            {posts.length > 0 && (
-              <a className={styles.startLink} href="#post-archive">
-                전체 글 읽기 <PixelIcon name="arrow" />
-              </a>
-            )}
-            <span className={styles.postCount}>{posts.length} POSTS IN MEMORY</span>
-          </div>
           {headerActions}
         </header>
       ) : headerVariant === 'title' ? (
@@ -59,9 +46,9 @@ export function PostListView({
       {beforePosts}
 
       {posts.length > 0 ? (
-        <section id="post-archive" className={styles.postList} aria-label="Posts">
+        <section id="post-archive" className={styles.postList} aria-label="개발 글">
           {posts.map(post => (
-            <PostCard key={post.slug} locale={locale} post={post} />
+            <PostCard key={post.slug} locale={locale} post={post} compact />
           ))}
         </section>
       ) : (

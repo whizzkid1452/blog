@@ -5,9 +5,10 @@ import accessibilityStyles from './visually-hidden.module.css';
 
 interface SidebarSearchFormProps {
   locale: Locale;
+  query?: string;
 }
 
-export function SidebarSearchForm({ locale }: SidebarSearchFormProps) {
+export function SidebarSearchForm({ locale, query = '' }: SidebarSearchFormProps) {
   const messages = SEARCH_FORM_MESSAGES[locale];
 
   return (
@@ -18,6 +19,7 @@ export function SidebarSearchForm({ locale }: SidebarSearchFormProps) {
           className={styles.sidebarSearchInput}
           type="search"
           name="q"
+          defaultValue={query}
           placeholder={messages.placeholder}
           autoComplete="off"
         />

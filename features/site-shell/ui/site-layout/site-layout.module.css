@@ -1,104 +1,90 @@
 .siteShell {
-  --site-header-height: 78px;
-  --site-content-top-padding: var(--site-header-height);
+  --site-header-height: 24px;
+  --site-content-top-padding: 0px;
+  --site-width: 820px;
+  width: min(100%, var(--site-width));
   min-height: 100dvh;
-  isolation: isolate;
-}
-.topControls {
-  position: fixed;
-  z-index: 21;
-  inset-block-start: max(16px, env(safe-area-inset-top));
-  inset-inline-start: max(16px, env(safe-area-inset-left));
-}
-.windowArea {
-  position: relative;
-  z-index: 8;
   display: flex;
-  justify-content: center;
-  min-height: 100dvh;
-  padding: 88px 24px 58px;
-  pointer-events: none;
+  flex-direction: column;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 5vw, 44px);
 }
-.mainContent {
-  width: min(100%, 960px);
-  min-width: 0;
-  align-self: flex-start;
-  border: 2px solid var(--console-ink);
-  border-radius: 4px;
-  background: var(--console-reading);
-  box-shadow:
-    5px 5px 0 var(--console-shadow),
-    0 10px 25px #39284f26;
-  pointer-events: auto;
-}
-.mainContent[hidden] {
-  display: none;
-}
-.siteShell[data-home='true'] .mainContent {
-  width: min(100%, 460px);
-  align-self: center;
-  margin-block-end: 0;
-}
-.siteShell[data-home='true'] .mainContent:has(details[open]) {
-  width: min(100%, 960px);
-  margin-block-end: 0;
-}
-.windowBar {
+
+.header {
   display: flex;
   align-items: center;
-  min-height: 40px;
-  gap: 8px;
-  padding: 6px 10px 6px 14px;
-  border-bottom: 1px solid var(--console-line);
-  border-radius: 2px 2px 0 0;
-  background: var(--console-screen);
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 80px;
+  border-bottom: 1px solid var(--color-border);
 }
-.windowBar p {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  margin: 0;
-  font-size: 14px;
-  font-weight: 800;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.windowButton {
-  display: grid;
-  align-items: center;
-  justify-items: center;
-  min-width: 28px;
-  min-height: 28px;
-  padding: 0 6px;
-  border: 1px solid var(--console-ink);
-  border-radius: 2px;
-  background: var(--console-paper);
+
+.brand {
   color: var(--color-text-primary);
-  box-shadow: 1px 1px 0 var(--console-shadow);
-  font: 18px/1 var(--font-geist-mono);
-  text-decoration: none;
-  cursor: pointer;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.35;
 }
-.windowButton:hover {
-  background: var(--console-mint);
-  text-decoration: none;
+
+.navigation {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: clamp(10px, 2vw, 24px);
+  color: var(--color-text-secondary);
+  font-size: 14px;
 }
-.windowBody {
-  padding: clamp(14px, 3vw, 26px);
+
+.navigation > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.navigation > a[aria-current='page'],
+.navigation > a:hover,
+.brand:hover {
+  color: var(--color-link);
+}
+
+.navigation > a[aria-current='page'] {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.mainContent {
+  width: 100%;
   min-width: 0;
+  flex: 1;
+  padding-block: clamp(44px, 7vw, 80px);
 }
-.siteShell[data-home='true'] .windowBody {
-  padding: 14px;
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 24px 40px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 13px;
 }
-@media (max-width: 640px) {
-  .topControls {
-    inset-inline-start: max(10px, env(safe-area-inset-left));
-    inset-block-start: max(10px, env(safe-area-inset-top));
+
+.footer a:hover {
+  color: var(--color-link);
+}
+
+@media (max-width: 480px) {
+  .header {
+    min-height: 68px;
   }
-  .windowArea {
-    padding: 66px 12px 40px;
+
+  .brand {
+    font-size: 16px;
   }
-  .windowBody {
-    padding: 12px;
+
+  .navigation {
+    gap: 8px;
+    font-size: 13px;
   }
 }

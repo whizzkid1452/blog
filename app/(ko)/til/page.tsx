@@ -22,15 +22,14 @@ export default function TilPage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <p className={styles.eyebrow}>LEARNING JOURNAL</p>
-        <h1>TIL · 개발 공부 일지</h1>
-        <p className={styles.description}>프로젝트의 요구사항에서 출발해, 고민과 선택의 이유를 남깁니다.</p>
+        <h1>TIL</h1>
       </header>
-      <StudyCalendar entries={entries} today={getKoreanToday()} title="날짜로 돌아보기" />
-      <section aria-labelledby="study-list-heading">
-        <h2 id="study-list-heading">
-          모든 일지 <span className={styles.muted}>· {entries.length}편</span>
-        </h2>
+      <details className={styles.calendarDetails} id="study-calendar">
+        <summary>달력으로 보기</summary>
+        <StudyCalendar entries={entries} today={getKoreanToday()} title="날짜로 돌아보기" />
+      </details>
+      <section aria-label="모든 일지">
+        <p className={styles.listHeading}>{entries.length}편</p>
         {entries.length === 0 ? (
           <p className={styles.description}>아직 공개된 공부 일지가 없습니다.</p>
         ) : (

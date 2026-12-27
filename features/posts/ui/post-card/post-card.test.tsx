@@ -23,6 +23,17 @@ describe('PostCard', () => {
     expect(markup).toContain('alt="Content diagram"');
   });
 
+  it('renders a text-only archive entry without requesting its thumbnail', () => {
+    const markup = renderToStaticMarkup(
+      <PostCard post={{ ...post, thumbnail: { src: '/images/content.png', alt: 'Content diagram' } }} compact />
+    );
+
+    expect(markup).not.toContain('<img');
+    expect(markup).toContain('href="/posts/react-rendering"');
+    expect(markup).toContain('React rendering flow');
+    expect(markup).toContain('href="/tags/react"');
+  });
+
   it('renders only the text content when the post has no thumbnail', () => {
     const markup = renderToStaticMarkup(<PostCard post={post} />);
     const decodedMarkup = decodeURIComponent(markup);

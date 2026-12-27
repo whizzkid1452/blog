@@ -1,6 +1,7 @@
 import type { Locale } from '@/shared/i18n/i18n';
 import type { PostSummary } from '../../model/post';
 import { searchPostSummaries } from '../../search/model/post-search';
+import { SidebarSearchForm } from '@/features/site-shell/ui/site-layout/sidebar-search-form';
 import { PostCard } from '../post-card/post-card';
 import styles from './collection-view.module.css';
 
@@ -19,9 +20,8 @@ export function PostSearchView({ locale = 'ko', posts, query }: PostSearchViewPr
   return (
     <section className={styles.pageShell}>
       <header className={styles.header}>
-        <p className={styles.eyebrow}>Archive</p>
-        <h1 className={styles.title}>Search</h1>
-        <p className={styles.description}>{messages.description}</p>
+        <h1 className={styles.title}>검색</h1>
+        <SidebarSearchForm key={query} locale={locale} query={query} />
       </header>
 
       <p className={styles.resultCount} aria-live="polite">
@@ -31,7 +31,7 @@ export function PostSearchView({ locale = 'ko', posts, query }: PostSearchViewPr
       {searchResults.length > 0 ? (
         <section className={styles.postList} aria-label={messages.resultsLabel}>
           {searchResults.map(post => (
-            <PostCard key={post.slug} locale={locale} post={post} />
+            <PostCard key={post.slug} locale={locale} post={post} compact />
           ))}
         </section>
       ) : (
@@ -43,7 +43,6 @@ export function PostSearchView({ locale = 'ko', posts, query }: PostSearchViewPr
 
 const SEARCH_MESSAGES = {
   ko: {
-    description: '제목, 설명, 태그, 시리즈명에서 글을 검색합니다.',
     resultsLabel: '검색 결과',
     empty: '검색어와 일치하는 글이 없습니다.',
     totalCount: (count: number) => `전체 ${count}개`,
@@ -52,7 +51,6 @@ const SEARCH_MESSAGES = {
 } satisfies Record<Locale, SearchMessages>;
 
 interface SearchMessages {
-  description: string;
   resultsLabel: string;
   empty: string;
   totalCount: (count: number) => string;

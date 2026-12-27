@@ -1,73 +1,52 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { SiteLayout } from './site-layout';
-import { VillageHome } from './village-home';
 
 const { currentPathname } = vi.hoisted(() => ({ currentPathname: { value: '/' } }));
-vi.mock('next/navigation', () => ({ usePathname: () => currentPathname.value, useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('next/navigation', () => ({ usePathname: () => currentPathname.value }));
+vi.mock('@/features/til/config/til-publication', () => ({ IS_TIL_BOARD_ENABLED: true }));
 
 describe('SiteLayout', () => {
-  it('starts with the unobstructed village, one accessible menu and a hidden record window', () => {
+  it('renders the homepage content immediately with only the essential navigation', () => {
     currentPathname.value = '/';
     const markup = renderToStaticMarkup(
-      <SiteLayout locale="ko" tags={['audio']} posts={[]}>
+      <SiteLayout locale="ko">
         <p>Content</p>
       </SiteLayout>
     );
-    expect(markup).toContain('aria-label="블로그 메뉴 열기"');
-    expect(markup).toContain('data-mobile-navigation-trigger="true"');
-    expect(markup.match(/data-mobile-navigation-trigger="true"/g)).toHaveLength(1);
-    expect(markup).not.toContain('data-theme-toggle="true"');
-    expect(markup).toMatch(/<main[^>]*hidden=""[^>]*data-village-window="true"/);
-    expect(markup).toContain('data-window-open="false"');
-    expect(markup).toContain('data-compact-lists="true"');
-    expect(markup).not.toContain('aria-label="마을 이동"');
-    expect(markup).toContain('최근 기록');
-    expect(markup).toContain('<p>Content</p>');
-    expect(markup).toContain('soundland-village.webp');
+
+    expect(markup).toContain('href="/"');
+    expect(markup).toContain('href="/til"');
+    expect(markup).toContain('href="/search"');
+    expect(markup).toContain('data-theme-toggle="true"');
+    expect(markup).toMatch(/<main[^>]*><p>Content<\/p><\/main>/);
+    expect(markup).not.toContain('data-village-window');
+    expect(markup).not.toContain('soundland-village.webp');
+    expect(markup).not.toContain('마을 이동');
+    expect(markup).not.toContain('href="/private-posts"');
+    expect(markup).not.toContain('href="/series"');
     expect(markup).not.toContain('<aside');
   });
-  it('keeps the actual post title and article content on direct URLs', () => {
+
+  it('keeps direct post URL content visible and lets readers return home', () => {
     currentPathname.value = '/posts/example';
     const markup = renderToStaticMarkup(
-      <SiteLayout
-        locale="ko"
-        tags={['react']}
-        posts={[{ slug: 'example', title: 'Example post', date: '2026-07-16', tags: ['react'], visibility: 'public' }]}
-      >
-        <p>Content</p>
+      <SiteLayout locale="ko">
+        <article>Example post</article>
       </SiteLayout>
     );
-    expect(markup).toContain('>Example post</p>');
-    expect(markup).toMatch(/<main[^>]*data-village-window="true"/);
-    expect(markup).not.toMatch(/<main[^>]*hidden=""/);
-    expect(markup).toContain('data-window-open="true"');
-    expect(markup).toContain('<p>Content</p>');
+
+    expect(markup).toContain('<article>Example post</article>');
+    expect(markup).not.toMatch(/<main[^>]*hidden/);
+    expect(markup).toContain('href="/"');
   });
-  it('provides real hrefs for landmarks with no private-post links', () => {
-    currentPathname.value = '/';
-    const markup = renderToStaticMarkup(
-      <SiteLayout locale="ko" tags={['audio']} posts={[]}>
-        <p>Content</p>
-      </SiteLayout>
-    );
-    expect(markup).toContain('href="/series"');
-    expect(markup).toContain('href="/posts"');
-    expect(markup).toContain('href="/tags/audio"');
-    expect(markup).not.toContain('href="/private-posts"');
-  });
-  it('keeps the existing archive and calendar available on the compact home', () => {
-    const posts = Array.from({ length: 7 }, (_, index) => ({
-      slug: `example-${index}`,
-      title: `Post ${index}`,
-      date: '2026-07-16',
-      tags: ['react'],
-      visibility: 'public' as const,
-    }));
-    const markup = renderToStaticMarkup(<VillageHome posts={posts} calendar={<p>Original calendar</p>} />);
-    expect(markup.match(/href="\/posts\/example-/g)).toHaveLength(5);
-    expect(markup).toContain('href="/posts"');
-    expect(markup).toContain('전체 글 보기 (7)');
-    expect(markup).toContain('Original calendar');
+
+  it('marks TIL and search as current when appropriate', () => {
+    currentPathname.value = '/til/2026-12-27';
+    const tiltMarkup = renderToStaticMarkup(<SiteLayout locale="ko">TIL entry</SiteLayout>);
+    expect(tiltMarkup).toMatch(/<a[^>]*aria-current="page"[^>]*href="\/til"/);
+    currentPathname.value = '/search';
+    const searchMarkup = renderToStaticMarkup(<SiteLayout locale="ko">Search results</SiteLayout>);
+    expect(searchMarkup).toMatch(/<a[^>]*aria-current="page"[^>]*href="\/search"/);
   });
 });
