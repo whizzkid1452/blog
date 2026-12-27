@@ -28,35 +28,12 @@ describe('post table of contents layout', () => {
     expect(headingRule).toContain('scroll-margin-top: var(--site-header-height);');
   });
 
-  it('places the desktop table of contents in a fixed right rail', () => {
+  it('uses the same on-demand table of contents on desktop and mobile', () => {
     const navigationRule = getCssRule(tableOfContentsStyles, '.tableOfContentsNavigation');
-
-    expect(navigationRule).toContain('position: fixed;');
-    expect(navigationRule).toContain('right: 0;');
-    expect(navigationRule).toContain('width: var(--desktop-table-of-contents-width);');
-  });
-
-  it('keeps the desktop table-of-contents divider transparent', () => {
-    const navigationRule = getCssRule(tableOfContentsStyles, '.tableOfContentsNavigation');
-
-    expect(navigationRule).toContain('border-left: 1px solid transparent;');
-  });
-
-  it('keeps the desktop table of contents scrollable without showing a scrollbar', () => {
-    const navigationRule = getCssRule(tableOfContentsStyles, '.tableOfContentsNavigation');
-    const webkitScrollbarRule = getCssRule(tableOfContentsStyles, '.tableOfContentsNavigation::-webkit-scrollbar');
-
-    expect(navigationRule).toContain('overflow-y: auto;');
-    expect(navigationRule).toContain('scrollbar-color: transparent transparent;');
-    expect(navigationRule).toContain('scrollbar-width: none;');
-    expect(webkitScrollbarRule).toContain('width: 0;');
-    expect(webkitScrollbarRule).toContain('height: 0;');
-  });
-
-  it('keeps the desktop table of contents below the fixed site header', () => {
-    const navigationRule = getCssRule(tableOfContentsStyles, '.tableOfContentsNavigation');
-
-    expect(navigationRule).toContain('padding: var(--site-content-top-padding) 24px 72px;');
+    const triggerRule = getCssRule(tableOfContentsStyles, '.mobileTableOfContentsTrigger');
+    expect(navigationRule).toContain('display: none;');
+    expect(triggerRule).toContain('display: inline-flex;');
+    expect(triggerRule).toContain('position: fixed;');
   });
 
   it('keeps the mobile table of contents scrollable without showing a scrollbar', () => {
@@ -97,13 +74,9 @@ describe('post table of contents layout', () => {
     expect(activeLinkRule).toContain('color: var(--color-link);');
   });
 
-  it('reserves the right rail outside the post content width', () => {
-    const pageShellRule = getCssRule(postViewStyles, ".pageShell[data-has-table-of-contents='true']");
-
-    expect(pageShellRule).toContain('--desktop-table-of-contents-width: 280px;');
-    expect(pageShellRule).toContain('--desktop-table-of-contents-content-offset: -140px;');
-    expect(pageShellRule).toContain('width: min(calc(100% - var(--desktop-table-of-contents-width)), 900px);');
-    expect(pageShellRule).toContain('inset-inline-start: var(--desktop-table-of-contents-content-offset);');
+  it('does not reserve an empty desktop right rail in the reading window', () => {
+    expect(postViewStyles).not.toContain('--desktop-table-of-contents-content-offset');
+    expect(postViewStyles).not.toContain('--desktop-table-of-contents-width');
   });
 });
 

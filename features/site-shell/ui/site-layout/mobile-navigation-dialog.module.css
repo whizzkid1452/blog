@@ -1,47 +1,21 @@
 .mobileNavigationTrigger {
-  display: none;
-}
-
-.siteHeader {
-  position: fixed;
-  z-index: 20;
-  inset-block-start: 0;
-  inset-inline: 0;
-  display: grid;
-  height: var(--site-header-height);
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
   align-items: center;
-  grid-template-columns: 40px minmax(0, 1fr) 40px;
-  opacity: 0;
-  padding: 0 var(--site-header-inline-padding);
-  pointer-events: none;
-  transform: translateY(-100%);
-  transition:
-    opacity var(--motion-duration-fast) var(--motion-ease-out),
-    transform var(--motion-duration-fast) var(--motion-ease-out);
-}
-
-.siteHeader[data-liquid-glass='bar'] {
-  box-shadow: none;
-}
-
-.siteHeader[data-site-header-visible='true'] {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateY(0);
-  transition-duration: var(--site-header-enter-duration);
-}
-
-.siteHeaderTitle {
-  grid-column: 2;
-  overflow: hidden;
-  margin: 0;
+  justify-content: center;
+  border: 2px solid var(--console-ink);
+  border-radius: 3px;
+  background: var(--console-paper);
   color: var(--color-text-primary);
-  font-size: 17px;
-  font-weight: 650;
-  line-height: 1.4;
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  box-shadow: 3px 3px 0 var(--console-shadow);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.mobileNavigationTrigger:focus-visible {
+  outline: 2px solid var(--color-link);
+  outline-offset: 3px;
 }
 
 .mobileNavigationOverlay {
@@ -114,53 +88,4 @@
   border-color: var(--color-link);
   color: var(--color-link);
   outline: none;
-}
-
-@media (max-width: 900px) {
-  .siteHeader {
-    column-gap: 12px;
-  }
-
-  .mobileNavigationTrigger {
-    display: inline-flex;
-    width: 40px;
-    height: 44px;
-    align-items: center;
-    justify-content: center;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    padding: 0;
-    cursor: pointer;
-  }
-
-  .mobileNavigationTrigger:focus-visible {
-    outline: 3px solid color-mix(in srgb, var(--color-link) 56%, transparent);
-    outline-offset: 3px;
-  }
-
-  .mobileNavigationTriggerIcon {
-    display: block;
-    width: 32px;
-    height: 32px;
-    background: url('/favicon.ico') center / contain no-repeat;
-  }
-
-  .siteHeaderTitle {
-    grid-column: 2;
-  }
-}
-
-@media (max-width: 640px) {
-  .siteHeaderTitle {
-    font-size: 16px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .siteHeader,
-  .siteHeader[data-site-header-visible='true'] {
-    transform: none;
-    transition: opacity var(--motion-duration-reduced) linear;
-  }
 }
