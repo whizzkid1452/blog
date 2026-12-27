@@ -30,6 +30,11 @@ export function SiteNavigationContent({ locale, githubProfileUrl, resumeUrl, tag
           <Link className={styles.navigationAnchor} href={createLocalizedPath(locale, '/series')}>
             {messages.series}
           </Link>
+          {tags.includes('audio') && (
+            <Link className={styles.navigationAnchor} href="/tags/audio">
+              음악 작업실
+            </Link>
+          )}
           {IS_TIL_BOARD_ENABLED && (
             <Link className={styles.navigationAnchor} href="/til">
               TIL · 공부 일지

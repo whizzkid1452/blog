@@ -20,4 +20,10 @@ describe('village shell styles', () => {
     expect(menu).toMatch(/\.mobileNavigationTrigger\s*\{[^}]*display: inline-flex;/);
     expect(menu).toMatch(/\.mobileNavigationContent\s*\{[^}]*overflow-y: auto;[^}]*scrollbar-width: none;/);
   });
+  it('reveals landmark labels only on hover, focus or proximity', () => {
+    expect(scene).toMatch(/\.landmarkLabel\s*\{[^}]*opacity: 0;/);
+    expect(scene).toContain(".landmark[data-nearby='true'] .landmarkLabel");
+    expect(scene).toContain(".landmark[data-enterable='true'] .entryHint");
+    expect(scene).not.toContain('.mobileDestinations');
+  });
 });

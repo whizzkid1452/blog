@@ -34,6 +34,12 @@ describe('post card style', () => {
     expect(seriesLinkHoverRule).not.toContain('text-decoration: underline;');
     expect(postCardStyles).not.toContain('.tagLink:hover');
   });
+  it('defaults the village list to date and title while keeping detailed card styles', () => {
+    expect(postCardStyles).toContain(":global([data-compact-lists='true']) .previewImageContainer");
+    expect(postCardStyles).toContain(":global([data-compact-lists='true']) .tagList");
+    expect(postCardStyles).toContain(":global([data-compact-lists='true']) .postDescription");
+    expect(postCardStyles).toContain('display: none;');
+  });
 });
 
 function getCssRule(styles: string, selector: string): string {

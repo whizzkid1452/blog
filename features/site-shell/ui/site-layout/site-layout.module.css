@@ -7,66 +7,8 @@
 .topControls {
   position: fixed;
   z-index: 21;
-  inset-block-start: max(17px, env(safe-area-inset-top));
-  inset-inline: max(20px, env(safe-area-inset-left)) max(20px, env(safe-area-inset-right));
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  pointer-events: none;
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 44px;
-  padding: 6px 12px 6px 8px;
-  color: var(--color-text-primary);
-  background: var(--console-paper);
-  border: 2px solid var(--console-ink);
-  border-radius: 3px;
-  box-shadow: 3px 3px 0 var(--console-shadow);
-  text-decoration: none;
-  pointer-events: auto;
-}
-.brand:hover {
-  text-decoration: none;
-  transform: translateY(-2px);
-}
-.brand canvas {
-  width: 32px;
-  height: 32px;
-  image-rendering: pixelated;
-}
-.brand strong {
-  display: block;
-  font-size: 13px;
-  letter-spacing: -0.04em;
-  line-height: 1.2;
-}
-.brand small {
-  display: block;
-  font: 600 8px var(--font-geist-mono);
-  letter-spacing: 0.06em;
-  color: var(--color-text-muted);
-  margin-top: 3px;
-}
-.utilityControls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  pointer-events: auto;
-}
-.utilityButton {
-  min-height: 44px;
-  padding: 5px 10px;
-  border: 2px solid var(--console-ink);
-  border-radius: 3px;
-  background: var(--console-paper);
-  color: var(--color-text-primary);
-  box-shadow: 3px 3px 0 var(--console-shadow);
-  font: 700 12px var(--font-geist-sans);
-  cursor: pointer;
+  inset-block-start: max(16px, env(safe-area-inset-top));
+  inset-inline-start: max(16px, env(safe-area-inset-left));
 }
 .windowArea {
   position: relative;
@@ -95,7 +37,7 @@
 .siteShell[data-home='true'] .mainContent {
   width: min(100%, 460px);
   align-self: center;
-  margin-block-end: min(220px, 22dvh);
+  margin-block-end: 0;
 }
 .siteShell[data-home='true'] .mainContent:has(details[open]) {
   width: min(100%, 960px);
@@ -104,10 +46,10 @@
 .windowBar {
   display: flex;
   align-items: center;
-  min-height: 45px;
+  min-height: 40px;
   gap: 8px;
   padding: 6px 10px 6px 14px;
-  border-bottom: 2px solid var(--console-ink);
+  border-bottom: 1px solid var(--console-line);
   border-radius: 2px 2px 0 0;
   background: var(--console-screen);
 }
@@ -150,53 +92,13 @@
 }
 @media (max-width: 640px) {
   .topControls {
-    inset-inline: 10px;
+    inset-inline-start: max(10px, env(safe-area-inset-left));
     inset-block-start: max(10px, env(safe-area-inset-top));
   }
-  .brand {
-    padding: 5px 7px 5px 4px;
-    gap: 3px;
-  }
-  .brand canvas {
-    width: 29px;
-    height: 29px;
-  }
-  .brand strong {
-    font-size: 11px;
-  }
-  .brand small {
-    font-size: 7px;
-  }
-  .utilityControls {
-    gap: 5px;
-  }
-  .utilityButton {
-    padding: 4px 6px;
-    font-size: 11px;
-  }
   .windowArea {
-    padding: 72px 12px 40px;
+    padding: 66px 12px 40px;
   }
   .windowBody {
     padding: 12px;
-  }
-}
-
-@media (max-width: 380px) {
-  .brand canvas {
-    width: 22px;
-    height: 22px;
-  }
-  .brand strong {
-    font-size: 10px;
-  }
-  .brand small {
-    display: none;
-  }
-  .utilityControls {
-    gap: 4px;
-  }
-  .topControls {
-    inset-inline: 7px;
   }
 }

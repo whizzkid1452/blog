@@ -17,22 +17,18 @@ export function SidebarProfile({ locale }: SidebarProfileProps) {
         href={createLocalizedPath(locale, '/')}
         aria-label={`${SITE_NAME} home`}
       >
-        <span className={styles.profileEyebrow} aria-hidden="true">
-          PLAYER 01 / DEV LOG
-        </span>
         <Image
           className={styles.sidebarProfileImage}
           src="/images/profile-avatar.png"
           alt=""
-          width={112}
-          height={112}
+          width={40}
+          height={40}
           priority
         />
-        <p className={styles.sidebarProfileTitle}>{SITE_NAME}</p>
-        <p className={styles.sidebarProfileAuthor}>@{SITE_AUTHOR_NAME}</p>
-        <span className={styles.profileStatus} aria-hidden="true">
-          <i /> ALWAYS EXPLORING
-        </span>
+        <div>
+          <p className={styles.sidebarProfileTitle}>마을로 돌아가기</p>
+          <p className={styles.sidebarProfileAuthor}>@{SITE_AUTHOR_NAME}</p>
+        </div>
       </Link>
     </section>
   );

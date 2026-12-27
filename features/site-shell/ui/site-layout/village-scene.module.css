@@ -30,29 +30,60 @@
 .landmark {
   position: absolute;
   z-index: 3;
+  display: block;
+  cursor: pointer;
+  color: #39284f;
+  text-decoration: none;
+  outline: none;
+}
+.landmarkLabel {
+  position: absolute;
+  z-index: 1;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
+  padding: 5px 9px;
   transform: translate(-50%, -50%);
-  padding: 7px 11px;
-  border: 2px solid #39284f;
-  border-radius: 3px;
+  border: 1px solid #39284f;
+  border-radius: 2px;
   background: #fff9ebf5;
-  box-shadow: 3px 3px #39284f;
+  box-shadow: 2px 2px #39284f80;
   color: #39284f;
   font-size: 12px;
-  font-weight: 780;
+  font-weight: 700;
+  line-height: 1.35;
   white-space: nowrap;
-  text-decoration: none;
+  opacity: 0;
+  pointer-events: none;
 }
-.landmark span {
-  color: #8050dd;
+.landmark:focus-visible .landmarkLabel,
+.viewport[data-window-open='false'] .landmark[data-nearby='true'] .landmarkLabel {
+  opacity: 1;
+  pointer-events: auto;
 }
-.landmark:hover,
-.landmark:focus-visible {
-  background: #caf2df;
-  margin-top: -3px;
-  text-decoration: none;
+.landmark:focus-visible .landmarkLabel {
+  outline: 2px solid #8050dd;
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .landmark:hover .landmarkLabel {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+.entryHint {
+  display: none;
+  font-size: 10px;
+  font-weight: 500;
+}
+.viewport[data-window-open='false'] .landmark[data-enterable='true'] .entryHint {
+  display: block;
+}
+@media (pointer: coarse) {
+  .keyboardHint {
+    display: none;
+  }
 }
 .player {
   position: absolute;
@@ -94,63 +125,9 @@
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
-.hint,
-.entryHint {
-  position: fixed;
-  bottom: max(12px, env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 5px 10px;
-  border: 1px solid #39284f8f;
-  border-radius: 2px;
-  background: #fff9ebed;
-  color: #39284f;
-  font-size: 11px;
-  font-weight: 650;
-  white-space: nowrap;
-  box-shadow: 2px 2px #39284f55;
-  pointer-events: none;
-}
-.entryHint {
-  bottom: 40px;
-}
-.mobileDestinations {
-  display: none;
-}
-@media (max-width: 999px) {
-  .mobileDestinations {
-    position: fixed;
-    bottom: max(40px, calc(env(safe-area-inset-bottom) + 28px));
-    inset-inline: 10px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 5px;
-    pointer-events: none;
-  }
-  .mobileDestinations a {
-    padding: 7px 9px;
-    background: #fff9ebed;
-    border: 1px solid #39284f;
-    border-radius: 2px;
-    color: #39284f;
-    font-size: 11px;
-    font-weight: 700;
-    text-decoration: none;
-    pointer-events: auto;
-  }
-  .entryHint {
-    bottom: 96px;
-  }
-}
 @media (max-width: 560px) {
   .player canvas {
     width: 53px;
     height: 53px;
-  }
-}
-@media (pointer: coarse) {
-  .keyboardHint {
-    display: none;
   }
 }
