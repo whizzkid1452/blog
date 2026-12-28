@@ -31,7 +31,7 @@ const series = index.getSeriesPostNavigation(post);
       {series.previousPost && <a href={`/posts/${series.previousPost.slug}`}>이전 글: {series.previousPost.title}</a>}
       {series.nextPost && <a href={`/posts/${series.nextPost.slug}`}>다음 글: {series.nextPost.title}</a>}</>}
     {related.length > 0 && <section><h2>관련 글</h2><ul>{related.map(item => <li><a href={`/posts/${item.slug}`}>{item.title}</a></li>)}</ul></section>}
-    <a href="/">← 개발 로그</a>
+    <a href="/">← Devlog</a>
   </div>
   <CommentsSection locale="ko" postSlug={post.slug} client:visible />
 </BaseLayout>

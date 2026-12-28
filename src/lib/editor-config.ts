@@ -22,7 +22,7 @@ export function createEditorConfig(origin: string, branch: string, local: boolea
     public_folder: '/images/uploads',
     collections: [
       {
-        name: 'posts', label: '개발 로그', folder: 'content/posts', create: true, extension: 'md', format: 'frontmatter',
+        name: 'posts', label: 'Devlog', folder: 'content/posts', create: true, extension: 'md', format: 'frontmatter',
         slug: '{{slug}}', preview_path: 'posts/{{slug}}', identifier_field: 'title', editor: { preview: true },
         fields: [
           ...common,
