@@ -6,7 +6,7 @@ Markdown 글은 Astro Content Collections로 정적 생성하고, Vercel에서 �
 
 이 문서에서 **정적 생성**은 Astro가 빌드 시점에 HTML을 미리 생성하는 Static Site Generation(SSG)을 뜻한다. 공개 글 페이지의 기본 렌더링 전략은 배포 환경에서도 SSG로 유지된다.
 
-공식 Astro Blog 스타터의 Atkinson Hyperlegible Regular/Bold 글꼴을 사용하며 한글은 브라우저의 기본 sans-serif 글꼴로 표시한다. 폰트 파일은 원본 그대로 포함하고 라이선스는 `src/assets/fonts/OFL.txt`에 보존한다.
+AstroPaper의 기본 영문 모노스페이스 글꼴인 Google Sans Code와 한글용 Pretendard Variable을 사용한다. 원본 가변 글꼴은 자체 호스팅하며, 브라우저에서 필요한 글꼴을 로드하고 캐시한다. 라이선스는 `public/fonts/licenses/`에 보존한다.
 
 화면은 차분한 포레스트 그린, 회갈색, 그레이지 베이지를 사용하는 미니멀한 개발 블로그다. 홈에서 전체 공개 글을 최신순으로 읽고, 헤더의 블로그 이름으로 홈에 돌아갈 수 있다. 헤더 메뉴는 TIL과 검색으로 제한하며 색상 테마 버튼으로 밝은 화면과 어두운 화면을 전환한다. 글, 시리즈, 태그, TIL의 기존 상세 URL은 유지한다.
 

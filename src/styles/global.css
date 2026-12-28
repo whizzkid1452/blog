@@ -1,5 +1,30 @@
+@font-face {
+  font-family: 'Google Sans Code';
+  src: url('../assets/fonts/google-sans-code-variable.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Google Sans Code';
+  src: url('../assets/fonts/google-sans-code-italic-variable.ttf') format('truetype');
+  font-style: italic;
+  font-weight: 300 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Pretendard Variable';
+  src: url('../assets/fonts/pretendard-variable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 45 920;
+  font-display: swap;
+}
 * { box-sizing: border-box; }
-:root { font-family: var(--font-atkinson), sans-serif; }
+:root {
+  --font-devlog: 'Google Sans Code', 'Pretendard Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-devlog-code: 'Google Sans Code', 'Pretendard Variable', ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--font-devlog);
+}
 html, body { margin: 0; min-height: 100%; }
 body { background: var(--background); color: var(--foreground); font-size: 20px; line-height: 1.7; }
 a { color: inherit; text-decoration: none; }
@@ -35,7 +60,7 @@ h2 { font-size: clamp(20px, 3vw, 24px); }
 .prose a { color: var(--color-link); text-decoration: underline; text-underline-offset: 3px; }
 .prose img { display: block; width: auto; max-width: 100%; height: auto; margin: 18px auto; }
 .prose pre { overflow: auto; padding: 16px; margin: 24px 0; border: 1px solid var(--color-border); border-radius: 6px; background: var(--console-screen); font-size: 13px; line-height: 1.7; }
-.prose code { font-family: var(--font-geist-mono); font-size: .91em; }
+.prose code { font-family: var(--font-devlog-code); font-size: .91em; }
 .prose :not(pre)>code { background: var(--console-screen); padding: 2px 4px; border-radius: 3px; }
 .prose .astro-code, .prose .astro-code span { color: var(--shiki-light); background-color: var(--shiki-light-bg); }
 :root[data-theme='dark'] .prose .astro-code, :root[data-theme='dark'] .prose .astro-code span { color: var(--shiki-dark); background-color: var(--shiki-dark-bg); }
