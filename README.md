@@ -6,9 +6,12 @@ Markdown 글은 Astro Content Collections로 정적 생성하고, Vercel에서 �
 
 이 문서에서 **정적 생성**은 Astro가 빌드 시점에 HTML을 미리 생성하는 Static Site Generation(SSG)을 뜻한다. 공개 글 페이지의 기본 렌더링 전략은 배포 환경에서도 SSG로 유지된다.
 
-AstroPaper의 기본 영문 모노스페이스 글꼴인 Google Sans Code와 한글용 Pretendard Variable을 사용한다. 원본 가변 글꼴은 자체 호스팅하며, 브라우저에서 필요한 글꼴을 로드하고 캐시한다. 라이선스는 `public/fonts/licenses/`에 보존한다.
+화면은 [AstroPaper](https://github.com/satnaing/astro-paper) 7.2.1을 바탕으로 만들었다. 템플릿 라이선스(MIT)는 `src/LICENSE-astro-paper.txt`에 보존한다. 글꼴은 템플릿과 같은 Google Sans Code를 쓰고, 이 글꼴에 없는 한글만 Pretendard로 표시한다.
 
-화면은 차분한 포레스트 그린, 회갈색, 그레이지 베이지를 사용하는 미니멀한 개발 블로그다. 홈에서 전체 공개 글을 최신순으로 읽고, 헤더의 블로그 이름으로 홈에 돌아갈 수 있다. 헤더 메뉴는 TIL과 검색으로 제한하며 색상 테마 버튼으로 밝은 화면과 어두운 화면을 전환한다. 글, 시리즈, 태그, TIL의 기존 상세 URL은 유지한다.
+- 메뉴: Post, TIL, Series, Tags, Archives, Search, 테마 버튼, GitHub 아이콘. 768px보다 좁으면 메뉴 버튼으로 접는다.
+- 홈: 큰 제목과 대표글(frontmatter의 `featured: true`)을 보여 주고, 나머지 글은 `All Posts` 링크로 연결한다.
+- TIL: 월별 달력 아래에 손글씨 노트 썸네일이 붙은 목록을 보여 준다.
+- 사이트 이름, 설명, GitHub 주소는 `shared/config/site-config.ts`, 색상은 `src/styles/theme.css`에서 바꾼다.
 
 ## Prerequisites
 
@@ -77,8 +80,6 @@ visibility: public
 
 TIL 메뉴, 목록, 상세는 로컬과 배포 환경 모두에서 사용할 수 있습니다.
 
-운영과 로컬 개발 미리보기에서는 TIL 메뉴와 게시판을 이용할 수 있으며, TIL 게시판에서 달력을 펼치고 기록이 있는 날짜를 누르면 해당 TIL 상세가 열립니다.
-
 대화에서 사고 흐름을 재구성하는 방법과 달력·게시판의 표시 기준은
 [TIL 작성·표시 컨벤션](docs/til-convention.md)을 따릅니다.
 
@@ -100,7 +101,7 @@ visibility: public
 그날 실제로 한 질문과 답변에서 고른 방법 및 이유를 작성합니다. 측정 기록이 있다면 측정 조건과 결과를 함께 기록합니다.
 ```
 
-운영과 로컬 개발 미리보기에서 기록이 있는 날짜를 누르면 `/til/YYYY-MM-DD`의 해당 일지로 이동합니다. 달력은 접거나 펼칠 수 있으며 기록이 있는 날짜를 선택하면 해당 일지로 이동합니다.
+운영과 로컬 개발 미리보기에서 기록이 있는 날짜를 누르면 `/til/YYYY-MM-DD`의 해당 일지로 이동합니다. 본문의 첫 이미지는 목록 썸네일로 쓰고, 이미지가 없으면 제목과 날짜만 표시합니다.
 초안과 비공개 일지는 달력·게시판·상세 경로·sitemap에서 제외합니다.
 현재는 파일 기반 예시만 제공하며 대화 수집이나 매일 자동 작성·푸시 작업은 설정하지 않습니다.
 
@@ -110,7 +111,7 @@ visibility: public
 pnpm build
 ```
 
-빌드 결과에서 공개 글, 태그, TIL 상세 경로가 생성되는지 확인한다. 관리자와 댓글 API만 서버에서 처리한다.
+빌드 결과에서 공개 글, 태그, TIL 상세 경로가 생성되는지 확인한다. 관리자와 댓글 API만 서버에서 처리한다. 검색 색인도 이때 만들어지므로, 개발 서버에서 검색하려면 한 번 빌드해야 한다.
 
 ### 5. production 서버 실행
 
@@ -153,17 +154,17 @@ NEXT_PUBLIC_SITE_URL=https://example.com
 
 ## 관리자 편집기
 
-`/admin/`은 방문자 메뉴에 표시하지 않는 Decap CMS 편집기다. 개발 로그와 TIL의 기존 Markdown 파일을 직접 편집하며 작성, 이미지 첨부, 미리보기, 임시글을 지원한다. 별도의 DB는 필요하지 않다. 초안은 사이트에서 제외되지만 Git 저장소의 접근 권한과는 별개다.
+`/admin`은 방문자 메뉴에 표시하지 않는 Decap CMS 편집기다. 개발 로그와 TIL의 기존 Markdown 파일을 직접 편집하며 작성, 이미지 첨부, 미리보기, 임시글을 지원한다. 별도의 DB는 필요하지 않다. 초안은 사이트에서 제외되지만 Git 저장소의 접근 권한과는 별개다.
 
 ### 로컬
 
-두 터미널에서 각각 `pnpm dev`와 `pnpm cms:local`을 실행한 다음 `http://localhost:4321/admin/`을 연다. 로컬 편집은 작업 트리의 Markdown 파일을 수정하므로 Git 변경사항을 확인하고 직접 커밋한다. TIL 날짜는 파일명과 일치해야 한다.
+두 터미널에서 각각 `pnpm dev`와 `pnpm cms:local`을 실행한 다음 `http://localhost:4321/admin`을 연다. 로컬 편집은 작업 트리의 Markdown 파일을 수정하므로 Git 변경사항을 확인하고 직접 커밋한다. TIL 날짜는 파일명과 일치해야 한다.
 
 ### 배포
 
 GitHub OAuth App을 생성하고, Authorization callback URL을 해당 배포의 정확한 HTTPS origin 뒤에 `/api/admin/callback`을 붙여 설정한다. Vercel 환경 변수에 `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`, `GITHUB_OAUTH_ORIGIN` (슬래시 없는 HTTPS origin)을 서버 전용으로 등록한 후 배포한다. 설정되지 않은 배포는 편집기 저장 기능을 잠근다. OAuth 로그인은 저장소 소유자만 허용하며 GitHub에서 공개 저장소 쓰기 권한 승인(`public_repo`)이 필요하다.
 
-Preview의 저장 대상은 `feature/astro-devlog`, Production은 `main`이다. 저장한 Markdown은 GitHub 커밋으로 남고 Vercel 빌드 성공 후 사이트에 반영된다.
+Preview의 저장 대상은 해당 배포의 브랜치, Production은 `main`이다. 저장한 Markdown은 GitHub 커밋으로 남고 Vercel 빌드 성공 후 사이트에 반영된다.
 
 ## Verification
 
