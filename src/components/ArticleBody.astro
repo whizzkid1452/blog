@@ -1,0 +1,21 @@
+---
+import type { MarkdownHeading } from 'astro';
+import BackToTopButton from '@/pages/posts/[...slug]/_components/BackToTopButton.astro';
+import PostToc from '@/pages/posts/[...slug]/_components/PostToc.astro';
+import ArticleScripts from './ArticleScripts.astro';
+import MermaidDiagrams from './MermaidDiagrams.astro';
+
+type Props = { headings: MarkdownHeading[] };
+
+const { headings } = Astro.props;
+---
+
+<div class="post-body mt-8">
+  <PostToc {headings} />
+  <article id="article" class="app-prose max-w-app w-full">
+    <slot />
+  </article>
+</div>
+<BackToTopButton {headings} />
+<MermaidDiagrams />
+<ArticleScripts />

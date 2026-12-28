@@ -1,0 +1,42 @@
+---
+import { render } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+import ArticleBody from '@/components/ArticleBody.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import config from '@/config';
+import PostLayout from '@/layouts/PostLayout.astro';
+import { getPublicTil } from '@/lib/content';
+import BackButton from '@/pages/posts/[...slug]/_components/BackButton.astro';
+
+export const getStaticPaths = (async () => {
+  const entries = await getPublicTil();
+
+  return entries.map(entry => ({ params: { date: entry.data.date }, props: { entry } }));
+}) satisfies GetStaticPaths;
+
+const { entry } = Astro.props;
+const { date, title, description, topics } = entry.data;
+const { Content, headings } = await render(entry);
+---
+
+<PostLayout title={`${title} | ${config.site.title}`} {description} pubDatetime={new Date(`${date}T00:00:00+09:00`)}>
+  <Header />
+
+  <BackButton fallbackPath="til" />
+  <main id="main-content" class="app-layout pb-12" data-pagefind-body>
+    <h1 class="text-accent text-2xl font-bold break-keep wrap-anywhere sm:text-3xl">{title}</h1>
+    <time datetime={date} class="text-muted-foreground mt-2 block text-sm">
+      {date}
+    </time>
+    <ul class="mt-4 flex flex-wrap gap-2 text-sm">
+      {topics.map(topic => (
+        <li class="bg-muted rounded px-2 py-1">{topic}</li>
+      ))}
+    </ul>
+    <ArticleBody {headings}>
+      <Content />
+    </ArticleBody>
+  </main>
+  <Footer />
+</PostLayout>

@@ -6,3 +6,9 @@ coverage
 .vercel
 next-env.d.ts
 pnpm-lock.yaml
+
+public/pagefind
+public/admin/vendor
+.vercel
+.astro
+dist

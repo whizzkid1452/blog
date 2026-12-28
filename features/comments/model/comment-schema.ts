@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 export const COMMENT_AUTHOR_NAME_MAX_LENGTH = 40;
 export const COMMENT_CONTENT_MAX_LENGTH = 1_000;
-export const POST_SLUG_MAX_LENGTH = 160;
+const POST_SLUG_MAX_LENGTH = 160;
 
 export const createCommentSchema = z
   .object({

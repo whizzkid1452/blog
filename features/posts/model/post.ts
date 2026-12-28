@@ -1,11 +1,10 @@
 import { z } from 'zod';
-import type { PostThumbnail } from './post-thumbnail';
 
 const POST_VISIBILITIES = ['public', 'private'] as const;
 
 export const postVisibilitySchema = z.enum(POST_VISIBILITIES);
 
-export type PostVisibility = z.infer<typeof postVisibilitySchema>;
+type PostVisibility = z.infer<typeof postVisibilitySchema>;
 
 export interface PostSummary {
   slug: string;
@@ -17,18 +16,16 @@ export interface PostSummary {
   visibility: PostVisibility;
   coverImage?: string;
   coverAlt?: string;
-  thumbnail?: PostThumbnail;
   series?: SeriesMetadata;
   featured?: boolean;
 }
 
-export interface SeriesMetadata {
+interface SeriesMetadata {
   name: string;
   order: number;
 }
 
-export interface Post extends Omit<PostSummary, 'thumbnail'> {
+export interface Post extends PostSummary {
   content: string;
   draft: boolean;
-  visibility: PostVisibility;
 }

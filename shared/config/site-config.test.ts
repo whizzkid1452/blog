@@ -10,7 +10,7 @@ describe('getSiteUrl', () => {
     vi.stubEnv('NEXT_PUBLIC_SITE_URL', '');
     vi.stubEnv('VERCEL_URL', '');
 
-    expect(getSiteUrl().toString()).toBe('http://localhost:3000/');
+    expect(getSiteUrl().toString()).toBe('http://localhost:4321/');
   });
 
   it('uses NEXT_PUBLIC_SITE_URL when it is configured', () => {
@@ -29,9 +29,9 @@ describe('getSiteUrl', () => {
   it('allows a local URL during a local production build', () => {
     vi.stubEnv('NODE_ENV', 'production');
     vi.stubEnv('VERCEL_ENV', '');
-    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'http://localhost:3000');
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'http://localhost:4321');
 
-    expect(getSiteUrl().toString()).toBe('http://localhost:3000/');
+    expect(getSiteUrl().toString()).toBe('http://localhost:4321/');
   });
 
   it('rejects a missing public URL in a production deployment', () => {
@@ -46,7 +46,7 @@ describe('getSiteUrl', () => {
   it('rejects a local public URL in a production deployment', () => {
     vi.stubEnv('NODE_ENV', 'production');
     vi.stubEnv('VERCEL_ENV', 'production');
-    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'http://localhost:3000');
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'http://localhost:4321');
 
     expect(() => getSiteUrl()).toThrow('NEXT_PUBLIC_SITE_URL must not point to a local host in production');
   });

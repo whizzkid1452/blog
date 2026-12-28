@@ -1,5 +1,4 @@
 import type { Post, PostSummary } from './post';
-import { getFirstPostContentImage } from './post-thumbnail';
 
 const RELATED_POSTS_LIMIT = 3;
 const CURATED_SERIES_DISPLAY_ORDER = [
@@ -19,7 +18,6 @@ export interface PostSeries {
 }
 
 export interface PostSeriesNavigation {
-  name: string;
   previousPost?: PostSummary;
   nextPost?: PostSummary;
 }
@@ -31,16 +29,8 @@ export class PostIndex {
     this.publicPosts = posts.filter(post => !post.draft && post.visibility === 'public').sort(comparePosts);
   }
 
-  getPostSummaries(): PostSummary[] {
+  private getPostSummaries(): PostSummary[] {
     return this.publicPosts.map(toPostSummary);
-  }
-
-  getFeaturedPostSummaries(): PostSummary[] {
-    return this.publicPosts.filter(post => post.featured === true).map(toPostSummary);
-  }
-
-  getPostSummariesByTag(tag: string): PostSummary[] {
-    return this.getPostSummaries().filter(post => post.tags.includes(tag));
   }
 
   getRelatedPostSummaries(post: Pick<Post, 'slug' | 'tags'>): PostSummary[] {
@@ -56,12 +46,6 @@ export class PostIndex {
       .sort(compareRelatedPosts)
       .slice(0, RELATED_POSTS_LIMIT)
       .map(candidate => candidate.post);
-  }
-
-  getTags(): string[] {
-    return Array.from(new Set(this.getPostSummaries().flatMap(post => post.tags))).sort((leftTag, rightTag) =>
-      leftTag.localeCompare(rightTag)
-    );
   }
 
   getSeries(): PostSeries[] {
@@ -100,7 +84,6 @@ export class PostIndex {
     const nextPost = series.posts[currentPostIndex + 1];
 
     return {
-      name: series.name,
       ...(previousPost == null ? {} : { previousPost }),
       ...(nextPost == null ? {} : { nextPost }),
     };
@@ -111,13 +94,7 @@ export class PostIndex {
   }
 }
 
-export function getPostPublishedDateTime(post: Pick<Post, 'date' | 'publishedAt'>): string {
-  return post.publishedAt ?? `${post.date}T00:00:00.000Z`;
-}
-
 function toPostSummary(post: Post): PostSummary {
-  const thumbnail = getPostThumbnail(post);
-
   return {
     slug: post.slug,
     title: post.title,
@@ -128,18 +105,9 @@ function toPostSummary(post: Post): PostSummary {
     visibility: post.visibility,
     coverImage: post.coverImage,
     coverAlt: post.coverAlt,
-    ...(thumbnail == null ? {} : { thumbnail }),
     series: post.series,
     featured: post.featured,
   };
-}
-
-function getPostThumbnail(post: Post) {
-  if (post.coverImage != null && post.coverAlt != null) {
-    return { src: post.coverImage, alt: post.coverAlt };
-  }
-
-  return getFirstPostContentImage(post.content);
 }
 
 function compareSeriesPosts(leftPost: PostSummary, rightPost: PostSummary): number {
@@ -201,5 +169,5 @@ function compareRelatedPosts(
 }
 
 function getPostPublishTime(post: Pick<Post, 'date' | 'publishedAt'>): number {
-  return new Date(getPostPublishedDateTime(post)).getTime();
+  return new Date(post.publishedAt ?? `${post.date}T00:00:00.000Z`).getTime();
 }

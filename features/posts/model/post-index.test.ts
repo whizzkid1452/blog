@@ -1,81 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { PostIndex, getPostPublishedDateTime } from './post-index';
+import { PostIndex } from './post-index';
 import type { Post } from './post';
 
 describe('PostIndex', () => {
-  it('returns only published post summaries ordered by publish time descending', () => {
-    const index = new PostIndex([
-      createPost({ slug: 'older-post', date: '2026-07-01' }),
-      createPost({ slug: 'draft-post', date: '2026-07-04', draft: true }),
-      createPost({ slug: 'newer-post', date: '2026-07-03', publishedAt: '2026-07-03T12:00:00.000Z' }),
-    ]);
-
-    expect(index.getPostSummaries().map(post => post.slug)).toEqual(['newer-post', 'older-post']);
-  });
-
-  it('returns only featured public posts in publish order', () => {
-    const index = new PostIndex([
-      createPost({ slug: 'older-featured', date: '2026-07-01', featured: true }),
-      createPost({ slug: 'regular-post', date: '2026-07-04' }),
-      createPost({ slug: 'featured-draft', date: '2026-07-05', featured: true, draft: true }),
-      createPost({ slug: 'newer-featured', date: '2026-07-03', featured: true }),
-    ]);
-
-    expect(index.getFeaturedPostSummaries().map(post => post.slug)).toEqual(['newer-featured', 'older-featured']);
-  });
-
-  it('uses a configured cover image before content images', () => {
-    const index = new PostIndex([
-      createPost({
-        coverImage: '/images/cover.png',
-        coverAlt: 'Configured cover',
-        content: '![Content image](/images/content.png)',
-      }),
-    ]);
-
-    expect(index.getPostSummaries()[0]?.thumbnail).toEqual({
-      src: '/images/cover.png',
-      alt: 'Configured cover',
-    });
-  });
-
-  it('uses the first content image as the thumbnail when a cover image is not configured', () => {
-    const index = new PostIndex([createPost({ content: '![Content image](/images/content.png)' })]);
-
-    expect(index.getPostSummaries()[0]?.thumbnail).toEqual({
-      src: '/images/content.png',
-      alt: 'Content image',
-    });
-  });
-
-  it('omits the thumbnail when neither a cover image nor a content image exists', () => {
-    const index = new PostIndex([createPost()]);
-
-    expect(index.getPostSummaries()[0]?.thumbnail).toBeUndefined();
-  });
-
-  it('does not expose draft posts through slug, tag, or tag list lookups', () => {
-    const index = new PostIndex([
-      createPost({ slug: 'published-post', tags: ['nextjs'] }),
-      createPost({ slug: 'draft-post', tags: ['draft-only'], draft: true }),
-    ]);
-
-    expect(index.getPostBySlug('draft-post')).toBeNull();
-    expect(index.getPostSummariesByTag('draft-only')).toEqual([]);
-    expect(index.getTags()).toEqual(['nextjs']);
-  });
-
-  it('does not expose private posts through public lookups', () => {
+  it('does not expose draft or private posts through slug lookups', () => {
     const index = new PostIndex([
       createPost({ slug: 'public-post' }),
+      createPost({ slug: 'draft-post', draft: true }),
       createPost({ slug: 'private-post', visibility: 'private' }),
     ]);
 
-    expect(index.getPostSummaries().map(post => post.slug)).toEqual(['public-post']);
+    expect(index.getPostBySlug('public-post')?.slug).toBe('public-post');
+    expect(index.getPostBySlug('draft-post')).toBeNull();
     expect(index.getPostBySlug('private-post')).toBeNull();
   });
 
-  it('returns related posts by shared tag count, publish time, and slug', () => {
+  it('returns related public posts by shared tag count, publish time, and slug', () => {
     const index = new PostIndex([
       createPost({ slug: 'current-post', date: '2026-07-05', tags: ['nextjs', 'seo'] }),
       createPost({ slug: 'same-tags-older', date: '2026-07-03', tags: ['nextjs', 'seo'] }),
@@ -83,6 +23,8 @@ describe('PostIndex', () => {
       createPost({ slug: 'one-tag-newer', date: '2026-07-06', tags: ['nextjs'] }),
       createPost({ slug: 'one-tag-older', date: '2026-07-02', tags: ['seo'] }),
       createPost({ slug: 'unrelated-post', date: '2026-07-07', tags: ['deployment'] }),
+      createPost({ slug: 'draft-post', date: '2026-07-08', tags: ['nextjs', 'seo'], draft: true }),
+      createPost({ slug: 'private-post', date: '2026-07-08', tags: ['nextjs', 'seo'], visibility: 'private' }),
     ]);
 
     expect(
@@ -167,7 +109,6 @@ describe('PostIndex', () => {
     ]);
 
     expect(index.getSeriesPostNavigation({ slug: 'second-post', series: { name: 'Series', order: 2 } })).toEqual({
-      name: 'Series',
       previousPost: expect.objectContaining({ slug: 'first-post' }),
       nextPost: expect.objectContaining({ slug: 'third-post' }),
     });
@@ -180,22 +121,9 @@ describe('PostIndex', () => {
     ]);
 
     expect(index.getSeriesPostNavigation({ slug: 'first-post', series: { name: 'Series', order: 1 } })).toEqual({
-      name: 'Series',
       nextPost: expect.objectContaining({ slug: 'second-post' }),
     });
     expect(index.getSeriesPostNavigation({ slug: 'standalone-post' })).toBeNull();
-  });
-});
-
-describe('getPostPublishedDateTime', () => {
-  it('uses the explicit publishedAt value when present', () => {
-    expect(getPostPublishedDateTime(createPost({ date: '2026-07-01', publishedAt: '2026-07-01T09:00:00.000Z' }))).toBe(
-      '2026-07-01T09:00:00.000Z'
-    );
-  });
-
-  it('falls back to midnight UTC for date-only posts', () => {
-    expect(getPostPublishedDateTime(createPost({ date: '2026-07-01' }))).toBe('2026-07-01T00:00:00.000Z');
   });
 });
 

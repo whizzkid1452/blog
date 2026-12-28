@@ -1,0 +1,28 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { CommentsSection } from '@/features/comments/ui/comments-section/comments-section';
+import { getPublicPostIndex } from '@/lib/content';
+
+type Props = {
+  post: CollectionEntry<'posts'>;
+};
+
+const { post } = Astro.props;
+const relatedPosts = (await getPublicPostIndex()).getRelatedPostSummaries({ slug: post.id, tags: post.data.tags });
+---
+
+{relatedPosts.length > 0 && (
+  <section class="my-10">
+    <h2 class="text-muted-foreground border-b pb-2 text-sm font-semibold">Related Posts</h2>
+    <ul>
+      {relatedPosts.map(({ slug, title }) => (
+        <li class="border-b">
+          <a href={`/posts/${slug}`} class="hover:text-accent block py-3 break-keep">
+            {title}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+<CommentsSection client:visible locale="ko" postSlug={post.id} />

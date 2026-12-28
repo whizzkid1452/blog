@@ -21,7 +21,7 @@ function readRepositoryFile(relativePath: string): string {
 }
 
 describe('Vercel deployment configuration', () => {
-  it('selects the Next.js framework preset', () => {
+  it('selects the Astro framework preset', () => {
     const vercelConfig = JSON.parse(fs.readFileSync(vercelConfigPath, 'utf8')) as {
       $schema?: string;
       framework?: string;
@@ -29,7 +29,7 @@ describe('Vercel deployment configuration', () => {
 
     expect(vercelConfig).toEqual({
       $schema: 'https://openapi.vercel.sh/vercel.json',
-      framework: 'nextjs',
+      framework: 'astro',
     });
   });
 

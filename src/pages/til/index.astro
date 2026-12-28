@@ -1,0 +1,25 @@
+---
+import Header from '@/components/Header.astro';
+import Breadcrumb from '@/components/Breadcrumb.astro';
+import Footer from '@/components/Footer.astro';
+import Main from '@/components/Main.astro';
+import StudyCalendar from '@/components/StudyCalendar.astro';
+import StudyEntryList from '@/components/StudyEntryList.astro';
+import config from '@/config';
+import Layout from '@/layouts/Layout.astro';
+import { getPublicTil } from '@/lib/content';
+
+const entries = await getPublicTil();
+---
+
+<Layout title={`TIL | ${config.site.title}`} description="손글씨 노트와 함께 날짜별로 모은 개발 공부 일지입니다.">
+  <Header />
+
+  <Breadcrumb />
+
+  <Main pageTitle="TIL">
+    <StudyCalendar {entries} />
+    <StudyEntryList {entries} />
+  </Main>
+  <Footer />
+</Layout>

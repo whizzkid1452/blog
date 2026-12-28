@@ -1,0 +1,38 @@
+<script>
+  const renderedSources = new Map<Element, string>();
+
+  async function renderDiagrams() {
+    const diagrams = document.querySelectorAll<HTMLElement>('[data-mermaid]');
+    if (diagrams.length === 0) return;
+
+    const { default: mermaid } = await import('mermaid');
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: isDark ? 'dark' : 'neutral' });
+
+    for (const [index, diagram] of [...diagrams].entries()) {
+      const source = renderedSources.get(diagram) ?? diagram.textContent ?? '';
+
+      try {
+        const { svg } = await mermaid.render(`diagram-${index}`, source);
+        renderedSources.set(diagram, source);
+        diagram.innerHTML = svg;
+        diagram.dataset.mermaid = 'rendered';
+
+        const naturalWidth = diagram.querySelector('svg')?.viewBox.baseVal.width;
+        if (naturalWidth) diagram.style.setProperty('--diagram-width', `${naturalWidth}px`);
+      } catch (error) {
+        // 그리지 못한 구조도는 원문을 그대로 보여 준다.
+        console.warn('Mermaid 구조도를 그리지 못했습니다.', error);
+      }
+    }
+  }
+
+  let renderQueue = Promise.resolve();
+  const scheduleRender = () => {
+    renderQueue = renderQueue.then(renderDiagrams);
+  };
+
+  document.addEventListener('astro:page-load', scheduleRender);
+  document.addEventListener('astro:before-swap', () => renderedSources.clear());
+  new MutationObserver(scheduleRender).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+</script>

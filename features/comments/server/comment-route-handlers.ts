@@ -5,7 +5,7 @@ const NO_STORE_HEADERS = {
   'Cache-Control': 'no-store',
 };
 
-export interface CommentRouteContext {
+interface CommentRouteContext {
   params: Promise<{
     slug: string;
   }>;

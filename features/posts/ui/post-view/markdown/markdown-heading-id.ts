@@ -14,7 +14,7 @@ interface CreateUniqueHeadingIdParams {
 const LEADING_SECTION_NUMBER_PATTERN = /^\d+(?:-\d+)*\.\s*/;
 const NON_SLUG_CHARACTER_PATTERN = /[^0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ]+/g;
 const SLUG_SEPARATOR_PATTERN = /^-+|-+$/g;
-export const EMPTY_MARKDOWN_HEADING_ID = 'section';
+const EMPTY_MARKDOWN_HEADING_ID = 'section';
 
 export function createMarkdownHeadingIdResolver({
   headingIds,
