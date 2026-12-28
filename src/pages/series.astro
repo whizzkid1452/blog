@@ -1,10 +1,43 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import PostList from '../components/PostList.astro';
-import { getPublicPostIndex } from '../lib/content';
-const series = (await getPublicPostIndex()).getSeries();
+import Card from '@/components/Card.astro';
+import Header from '@/components/Header.astro';
+import Breadcrumb from '@/components/Breadcrumb.astro';
+import Footer from '@/components/Footer.astro';
+import Main from '@/components/Main.astro';
+import config from '@/config';
+import { useTranslations } from '@/i18n';
+import Layout from '@/layouts/Layout.astro';
+import { getPublicPostIndex, getPublicPosts } from '@/lib/content';
+
+const t = useTranslations(Astro.currentLocale);
+const entriesById = new Map((await getPublicPosts()).map(entry => [entry.id, entry]));
+const seriesList = (await getPublicPostIndex()).getSeries().map(({ name, posts }) => ({
+  name,
+  entries: posts.flatMap(({ slug }) => entriesById.get(slug) ?? []),
+}));
 ---
-<BaseLayout title="시리즈">
-  <h1>시리즈</h1>
-  {series.map(group => <section id={group.name}><h2>{group.name}</h2><PostList posts={group.posts} /></section>)}
-</BaseLayout>
+
+<Layout title={`${t.nav.series} | ${config.site.title}`}>
+  <Header />
+
+  <Breadcrumb />
+
+  <Main pageTitle={t.nav.series}>
+    {seriesList.map(({ name, entries }) => (
+      <section id={name} class="mt-10">
+        <h2 class="flex items-baseline justify-between gap-4 border-b pb-3 text-lg font-semibold break-keep">
+          {name}
+          <span class="text-muted-foreground flex-none text-sm font-normal">
+            {entries.length} {entries.length === 1 ? 'post' : 'posts'}
+          </span>
+        </h2>
+        <ol>
+          {entries.map(entry => (
+            <Card variant="h3" {...entry} />
+          ))}
+        </ol>
+      </section>
+    ))}
+  </Main>
+  <Footer />
+</Layout>

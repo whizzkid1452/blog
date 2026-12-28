@@ -1,29 +1,27 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { PostIndex } from '../../features/posts/model/post-index';
-import type { Post } from '../../features/posts/model/post';
+import { PostIndex } from '@/features/posts/model/post-index';
+import { getSortedPosts } from '@/utils/getSortedPosts';
 
-export function isPublicEntry(entry: { data: { draft: boolean; visibility: string } }): boolean {
-  return !entry.data.draft && entry.data.visibility === 'public';
+export async function getPublicPosts(): Promise<CollectionEntry<'posts'>[]> {
+  return getSortedPosts(await getCollection('posts'));
 }
 
-export async function getPublicPosts() {
-  return getCollection('posts', isPublicEntry);
-}
-
-export async function getPublicTil() {
-  const entries = await getCollection('til', isPublicEntry);
-
-  return entries.sort((left, right) => right.data.date.localeCompare(left.data.date));
-}
-
-export function toPost(entry: CollectionEntry<'posts'>): Post {
-  return {
-    ...entry.data,
-    slug: entry.id,
-    content: entry.body ?? '',
-  };
-}
-
+/** 시리즈 순서와 관련 글처럼 AstroPaper에 없는 글 관계를 조회한다. */
 export async function getPublicPostIndex(): Promise<PostIndex> {
-  return new PostIndex((await getPublicPosts()).map(toPost));
+  const posts = await getPublicPosts();
+
+  return new PostIndex(posts.map(({ id, data, body }) => ({ ...data, slug: id, content: body ?? '' })));
+}
+
+export async function getPublicTil(): Promise<CollectionEntry<'til'>[]> {
+  const entries = await getCollection('til');
+  const misnamedEntry = entries.find(entry => entry.id !== entry.data.date);
+
+  if (misnamedEntry != null) {
+    throw new Error(`TIL filename must match its date: ${misnamedEntry.id}.md`);
+  }
+
+  return entries
+    .filter(({ data }) => !data.draft && data.visibility === 'public')
+    .sort((left, right) => right.data.date.localeCompare(left.data.date));
 }

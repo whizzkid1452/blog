@@ -1,20 +1,22 @@
-import type { APIRoute } from 'astro';
 import rss from '@astrojs/rss';
-import { getPublicPostIndex } from '../lib/content';
-import { SITE_NAME, SITE_DESCRIPTION } from '../../shared/config/site-config';
-import { getPostPublishedDateTime } from '../../features/posts/model/post-index';
+import { getCollection } from 'astro:content';
+import { getSortedPosts } from '@/utils/getSortedPosts';
+import { getPostUrl } from '@/utils/getPostPaths';
+import config from '@/config';
 
-export const GET: APIRoute = async ({ site }) =>
-  rss({
-    title: SITE_NAME,
-    description: SITE_DESCRIPTION,
-    site: site!,
-    items: (await getPublicPostIndex()).getPostSummaries().map(post => ({
-      title: post.title,
-      description: post.description ?? '',
-      pubDate: new Date(getPostPublishedDateTime(post)),
-      link: `/posts/${post.slug}`,
-      categories: post.tags,
+export async function GET() {
+  const posts = await getCollection('posts');
+  const sortedPosts = getSortedPosts(posts);
+
+  return rss({
+    title: config.site.title,
+    description: config.site.description,
+    site: config.site.url,
+    items: sortedPosts.map(({ data, id, filePath }) => ({
+      link: getPostUrl(id, filePath, config.site.lang),
+      title: data.title,
+      description: data.description,
+      pubDate: new Date(data.pubDatetime),
     })),
-    customData: '<language>ko-kr</language>',
   });
+}

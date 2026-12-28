@@ -18,22 +18,22 @@ export interface CommentMessages {
 
 export const COMMENT_MESSAGES: Record<Locale, CommentMessages> = {
   ko: {
-    authorLabel: '닉네임',
-    authorPlaceholder: '닉네임',
-    commentsTitle: '댓글',
-    contentLabel: '댓글',
-    contentPlaceholder: '의견을 남겨 주세요.',
-    empty: '아직 댓글이 없습니다. 첫 댓글을 남겨 주세요.',
-    loadError: '댓글을 불러오지 못했습니다.',
-    loading: '댓글을 불러오는 중입니다…',
-    privacyNotice: '닉네임과 댓글은 공개됩니다.',
-    retry: '다시 시도',
-    submit: '댓글 등록',
-    submitError: '댓글을 저장하지 못했습니다.',
-    submitting: '등록 중…',
+    authorLabel: 'Name',
+    authorPlaceholder: 'Name',
+    commentsTitle: 'Comments',
+    contentLabel: 'Comment',
+    contentPlaceholder: 'Share your thoughts.',
+    empty: 'No comments yet. Be the first to comment.',
+    loadError: 'Could not load comments.',
+    loading: 'Loading comments…',
+    privacyNotice: 'Your name and comment will be public.',
+    retry: 'Try again',
+    submit: 'Post Comment',
+    submitError: 'Could not save your comment.',
+    submitting: 'Posting…',
   },
 };
 
 export const COMMENT_DATE_FORMATTERS: Record<Locale, Intl.DateTimeFormat> = {
-  ko: new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium', timeStyle: 'short' }),
+  ko: new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }),
 };

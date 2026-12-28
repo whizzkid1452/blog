@@ -3,9 +3,9 @@ import { getPublicImageSize, hasPublicImage } from './public-image';
 
 describe('getPublicImageSize', () => {
   it('returns dimensions for an image stored under public', () => {
-    expect(getPublicImageSize('/next.svg')).toEqual({
-      width: 394,
-      height: 80,
+    expect(getPublicImageSize('/images/ayotbi-development/01-arrangement.png')).toEqual({
+      width: 1440,
+      height: 864,
     });
   });
 
@@ -21,7 +21,7 @@ describe('getPublicImageSize', () => {
 
 describe('hasPublicImage', () => {
   it('returns whether a public-root image exists', () => {
-    expect(hasPublicImage('/next.svg')).toBe(true);
+    expect(hasPublicImage('/images/ayotbi-development/01-arrangement.png')).toBe(true);
     expect(hasPublicImage('/missing-image.png')).toBe(false);
   });
 

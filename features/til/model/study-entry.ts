@@ -1,19 +1,3 @@
-export interface StudyCalendarEntry {
-  date: string;
-  topics: string[];
-  title?: string;
-  description?: string;
-}
-
-export interface StudyEntrySummary extends StudyCalendarEntry {
-  title: string;
-  description: string;
-}
-
-export interface StudyEntry extends StudyEntrySummary {
-  content: string;
-}
-
 const MONTH_GRID_CELL_COUNT = 42;
 
 export function isStudyDate(value: string): boolean {
@@ -32,6 +16,19 @@ export function moveStudyMonth(month: string, offset: number): string {
   return date.toISOString().slice(0, 7);
 }
 
+/** 첫 기록이 있는 달부터 이번 달까지 빠짐없이 나열한다. */
+export function listStudyMonths({ dates, currentMonth }: { dates: string[]; currentMonth: string }): string[] {
+  const recordedMonths = dates.map(date => date.slice(0, 7)).sort();
+  const lastMonth = [currentMonth, ...recordedMonths].sort().at(-1) ?? currentMonth;
+  const months: string[] = [];
+
+  for (let month = recordedMonths[0] ?? currentMonth; month <= lastMonth; month = moveStudyMonth(month, 1)) {
+    months.push(month);
+  }
+
+  return months;
+}
+
 export function getStudyMonthWeeks(month: string): (string | null)[][] {
   const first = new Date(`${month}-01T00:00:00Z`);
   const last = new Date(first);
@@ -43,6 +40,7 @@ export function getStudyMonthWeeks(month: string): (string | null)[][] {
 }
 
 export function formatStudyMonth(month: string): string {
-  const [year, number] = month.split('-');
-  return `${Number(year)}년 ${Number(number)}월`;
+  return new Intl.DateTimeFormat('en', { year: 'numeric', month: 'long', timeZone: 'UTC' }).format(
+    new Date(`${month}-01T00:00:00Z`)
+  );
 }

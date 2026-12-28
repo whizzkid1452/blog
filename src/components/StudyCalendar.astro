@@ -1,0 +1,177 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import {
+  formatStudyMonth,
+  getKoreanToday,
+  getStudyMonthWeeks,
+  listStudyMonths,
+} from '@/features/til/model/study-entry';
+
+type Props = { entries: CollectionEntry<'til'>[] };
+
+const { entries } = Astro.props;
+const entriesByDate = new Map(entries.map(({ data }) => [data.date, data]));
+const months = listStudyMonths({ dates: [...entriesByDate.keys()], currentMonth: getKoreanToday().slice(0, 7) });
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+---
+
+<section id="study-calendar" aria-label="TIL calendar">
+  {months.map((month, index) => (
+    <div data-month={month} hidden={index !== months.length - 1}>
+      <div class="mb-2 flex items-center justify-between">
+        <h2 class="font-semibold" aria-live="polite">
+          <time datetime={month}>{formatStudyMonth(month)}</time>
+        </h2>
+        <div class="-me-3 flex">
+          <button
+            type="button"
+            data-month-step="-1"
+            disabled={index === 0}
+            aria-label="Previous month"
+            class="hover:text-accent size-11 text-xl disabled:opacity-30"
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            data-month-step="1"
+            disabled={index === months.length - 1}
+            aria-label="Next month"
+            class="hover:text-accent size-11 text-xl disabled:opacity-30"
+          >
+            ›
+          </button>
+        </div>
+      </div>
+      <table class="w-full table-fixed border-collapse text-sm">
+        <caption class="sr-only">{formatStudyMonth(month)} calendar</caption>
+        <thead>
+          <tr>
+            {WEEKDAYS.map(day => (
+              <th scope="col" class="text-muted-foreground pb-2 text-xs font-medium">
+                {day}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {getStudyMonthWeeks(month).map(week => (
+            <tr>
+              {week.map((date, weekdayIndex) => {
+                const entry = date == null ? undefined : entriesByDate.get(date);
+                const day = date == null ? null : Number(date.slice(-2));
+
+                return (
+                  <td class="relative h-11 border p-0 align-top sm:h-18" data-date={date}>
+                    {entry ? (
+                      <>
+                        <a
+                          href={`/til/${entry.date}`}
+                          aria-label={`${entry.date} ${entry.title}`}
+                          aria-describedby={`study-summary-${entry.date}`}
+                          class="bg-muted hover:text-accent block h-full overflow-hidden p-1.5 font-semibold max-sm:grid max-sm:place-items-center"
+                        >
+                          <span class="day">{day}</span>
+                          <span class="mt-0.5 hidden text-xs font-normal sm:block">
+                            {entry.topics.slice(0, 2).map(topic => (
+                              <span class="block truncate">{topic}</span>
+                            ))}
+                          </span>
+                        </a>
+                        <div
+                          id={`study-summary-${entry.date}`}
+                          role="tooltip"
+                          class:list={[
+                            'study-summary bg-background absolute top-full z-20 w-64 border p-3 shadow-lg max-sm:hidden',
+                            // 오른쪽 요일은 화면 밖으로 나가지 않도록 칸의 오른쪽에 맞춘다.
+                            weekdayIndex < 4 ? 'inset-s-0' : 'inset-e-0',
+                          ]}
+                        >
+                          <p class="font-semibold break-keep">{entry.title}</p>
+                          <ul class="text-muted-foreground mt-2 list-disc ps-4 text-xs leading-relaxed">
+                            {entry.topics.map(topic => (
+                              <li>{topic}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      </>
+                    ) : (
+                      <span class="text-muted-foreground block p-1.5 max-sm:grid max-sm:h-full max-sm:place-items-center">
+                        <span class="day">{day}</span>
+                      </span>
+                    )}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {!entries.some(({ data }) => data.date.startsWith(month)) && (
+        <p class="text-muted-foreground mt-3 text-sm">No entries this month.</p>
+      )}
+    </div>
+  ))}
+</section>
+
+<script>
+  import { getKoreanToday } from '@/features/til/model/study-entry';
+
+  // 마우스만 올린 상태에서는 달력에 포커스가 없으므로 문서에서 Escape를 받는다.
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+
+    document.querySelector('#study-calendar')?.setAttribute('data-summary-dismissed', '');
+  });
+
+  document.addEventListener('astro:page-load', () => {
+    const calendar = document.querySelector<HTMLElement>('#study-calendar');
+    if (!calendar) return;
+
+    const months = [...calendar.querySelectorAll<HTMLElement>('[data-month]')];
+
+    calendar.querySelector(`[data-date="${getKoreanToday()}"]`)?.setAttribute('aria-current', 'date');
+    // 다른 날짜로 옮기면 Escape로 닫은 요약을 다시 열 수 있게 한다.
+    for (const eventName of ['mouseover', 'focusin']) {
+      calendar.addEventListener(eventName, () => delete calendar.dataset.summaryDismissed);
+    }
+
+    calendar.addEventListener('click', event => {
+      const button = (event.target as Element).closest<HTMLButtonElement>('[data-month-step]');
+      if (!button) return;
+
+      const step = button.dataset.monthStep;
+      const currentIndex = months.findIndex(month => !month.hidden);
+      const nextMonth = months[currentIndex + Number(step)];
+      if (!nextMonth) return;
+
+      months[currentIndex].hidden = true;
+      nextMonth.hidden = false;
+
+      // 누른 버튼이 숨겨지므로, 새로 보이는 달의 사용 가능한 버튼으로 포커스를 옮긴다.
+      const sameButton = nextMonth.querySelector<HTMLButtonElement>(`[data-month-step="${step}"]:enabled`);
+      (sameButton ?? nextMonth.querySelector<HTMLButtonElement>('[data-month-step]:enabled'))?.focus();
+    });
+  });
+</script>
+
+<style>
+  .study-summary {
+    visibility: hidden;
+  }
+
+  td:is(:hover, :has(a:focus-visible)) > .study-summary {
+    visibility: visible;
+  }
+
+  [data-summary-dismissed] td > .study-summary {
+    visibility: hidden;
+  }
+
+  [aria-current='date'] .day {
+    border-radius: 0.25rem;
+    background: var(--accent);
+    padding: 0.125rem 0.375rem;
+    color: var(--accent-foreground);
+  }
+</style>

@@ -53,3 +53,5 @@ work-log
 /.astro/
 /dist/
 /public/admin/vendor/
+
+/public/pagefind/

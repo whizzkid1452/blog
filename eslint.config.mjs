@@ -1,41 +1,31 @@
-import { defineConfig, globalIgnores } from 'eslint/config';
-import nextVitals from 'eslint-config-next/core-web-vitals';
-import nextTs from 'eslint-config-next/typescript';
 import prettierConfig from 'eslint-config-prettier/flat';
+import astro from 'eslint-plugin-astro';
+import reactHooks from 'eslint-plugin-react-hooks';
+import tseslint from 'typescript-eslint';
 
-const eslintConfig = defineConfig([
-  ...nextVitals,
-  ...nextTs,
+export default tseslint.config(
+  {
+    ignores: [
+      '.astro/**',
+      '.vercel/**',
+      'coverage/**',
+      'dist/**',
+      'public/admin/vendor/**',
+      'public/pagefind/**',
+      'AGENTS/technical-writing/**',
+    ],
+  },
+  ...tseslint.configs.recommended,
+  ...astro.configs.recommended,
+  { files: ['features/**/*.{ts,tsx}'], ...reactHooks.configs.flat.recommended },
   {
     rules: {
-      curly: ['error', 'all'],
+      curly: ['error', 'multi-line'],
       eqeqeq: ['error', 'always', { null: 'ignore' }],
       'no-implicit-coercion': 'error',
-      'no-warning-comments': [
-        'warn',
-        {
-          terms: ['todo', 'fixme', 'xxx', 'bug'],
-          location: 'anywhere',
-        },
-      ],
+      'no-warning-comments': ['warn', { terms: ['todo', 'fixme', 'xxx', 'bug'], location: 'anywhere' }],
       '@typescript-eslint/no-explicit-any': 'warn',
     },
   },
-  prettierConfig,
-  // Override default ignores of eslint-config-next.
-  globalIgnores([
-    // Default ignores of eslint-config-next:
-    '.next/**',
-    'out/**',
-    'build/**',
-    'coverage/**',
-    '.vercel/**',
-    '.astro/**',
-    'dist/**',
-    'public/admin/vendor/**',
-    'next-env.d.ts',
-    'AGENTS/technical-writing/**',
-  ]),
-]);
-
-export default eslintConfig;
+  prettierConfig
+);

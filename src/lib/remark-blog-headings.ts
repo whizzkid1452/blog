@@ -1,3 +1,4 @@
+import type { Root } from 'mdast';
 import {
   createMarkdownHeadingSlug,
   createUniqueMarkdownHeadingId,
@@ -22,7 +23,7 @@ function escapeHtml(value: string): string {
 }
 
 export function remarkBlogHeadings() {
-  return (tree: MarkdownNode) => {
+  return (tree: Root) => {
     const usedIdCounts = new Map<string, number>();
 
     function visit(node: MarkdownNode) {
@@ -47,6 +48,6 @@ export function remarkBlogHeadings() {
       node.children?.forEach(visit);
     }
 
-    visit(tree);
+    visit(tree as MarkdownNode);
   };
 }

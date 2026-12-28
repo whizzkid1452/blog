@@ -1,13 +1,12 @@
 export const SITE_NAME = '앨리스의 토끼굴';
+/** 홈의 큰 제목. 브라우저 탭과 RSS에는 SITE_NAME을 쓴다. */
+export const SITE_HOME_TITLE = 'Devlog';
 export const SITE_AUTHOR_NAME = 'whizzkid1452';
 export const SITE_AUTHOR_URL = 'https://github.com/whizzkid1452';
 export const SITE_DESCRIPTION =
   '빠르게 훑고 지나가기보다, 앨리스가 흰 토끼를 따라 토끼굴로 들어가듯 끝까지 파고드는 개발을 지향합니다.';
-export const SITE_LANGUAGE = 'ko-KR';
-export const DEFAULT_OG_IMAGE_PATH = '/og-default.svg';
-export const RSS_FEED_PATH = '/feed.xml';
 
-const LOCAL_SITE_URL = 'http://localhost:3000';
+const LOCAL_SITE_URL = 'http://localhost:4321';
 const PRODUCTION_NODE_ENV = 'production';
 const PRODUCTION_VERCEL_ENV = 'production';
 const WEB_URL_PROTOCOLS = new Set(['http:', 'https:']);
@@ -31,10 +30,6 @@ export function getSiteUrl(): URL {
   }
 
   return new URL(LOCAL_SITE_URL);
-}
-
-export function createAbsoluteUrl(pathname: string): string {
-  return new URL(pathname, getSiteUrl()).toString();
 }
 
 function parsePublicSiteUrl({ sourceName, value }: { sourceName: string; value: string }): URL {
